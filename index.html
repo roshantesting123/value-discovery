@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Value Discovery Assessment</title>
+<style>
+:root{--bg:#F7F7FB;--surf:#fff;--ink:#002B49;--ink2:#345166;--mut:#526B7D;--line:#C8D0D7;--brand:#0A514E;--brand2:#F0FCFD;--accent:#41C8C3;--warn:#7A4800;--warnbg:#FFF8E6;--err:#B54824;--errbg:#FBEEE9;--ok:#0A514E;--okbg:#F0FCFD;--c1:#14A19C;--c2:#002B49;--c3:#FFA800;--r:4px}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Gibson,"Nunito Sans",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3,p,li,td,.pill{overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}h1{font-size:1.5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+a{color:var(--brand)}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px;z-index:50}.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid #14A19C;outline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:var(--r);padding:8px 14px;min-height:40px}
+button:hover{background:#eef1f5}
+button.primary{background:#41C8C3;color:#002B49;border-color:#41C8C3;font-weight:700}button.primary:hover{background:#14A19C;border-color:#14A19C}
+button.link{border:0;background:none;color:var(--brand);text-decoration:underline;padding:4px;min-height:32px}
+button.danger{color:var(--err)}
+input,select,textarea{border:1px solid #9aa5b5;border-radius:6px;padding:8px 10px;background:#fff;min-height:40px;max-width:100%}
+input[type=number]{width:11rem}textarea{width:100%;min-height:72px}
+input:disabled{background:#eef0f3;color:#6b7280}
+input[aria-invalid=true]{border-color:var(--err);border-width:2px}
+.err{color:var(--err);font-size:.9rem;margin-top:4px}
+.top{background:#002B49;color:#fff;border-bottom:4px solid #41C8C3;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.brand{font-weight:700;color:var(--brand)}
+.top .grow{flex:1;min-width:200px}
+.top label{font-size:.7rem;color:#AAC0CE;display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:600}.top .brand{color:#fff;text-transform:uppercase;letter-spacing:.12em;font-size:.85rem}.top .seg{border-color:#41C8C3}.top .seg button{background:#002B49;color:#fff}.top .seg button[aria-pressed=true]{background:#41C8C3;color:#002B49}.top button:not(.primary){background:#002B49;color:#fff;border-color:#41C8C3}.top .pill.demo{background:#FFA800;color:#002B49;border-color:#FFA800;font-weight:700}
+.top input{width:100%;min-height:34px;padding:4px 8px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.pill.demo{background:var(--warnbg);color:var(--warn);border-color:#FFCC66}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--errbg);color:var(--err)}.pill.mut{color:var(--mut)}
+.banner{padding:8px 16px;background:var(--warnbg);color:var(--warn);border-bottom:1px solid #e6c46a}
+.banner.bad{background:var(--errbg);color:var(--err)}
+.layout>*{min-width:0}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr) 320px;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+nav.steps{position:sticky;top:76px;align-self:start}
+nav.steps ol{list-style:none;margin:0;padding:0}
+nav.steps button{display:flex;width:100%;text-align:left;gap:8px;border:0;border-radius:6px;background:none;padding:8px 10px;align-items:center;justify-content:space-between}
+nav.steps button[aria-current=step]{background:var(--brand2);color:var(--ink);font-weight:700;border-left:4px solid #41C8C3;border-radius:0 4px 4px 0}nav.steps button{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;font-weight:600}
+main{min-width:0}
+aside.sum{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.q{padding:12px 0;border-top:1px solid #eef0f3}.q:first-of-type{border-top:0}
+.q label.l{font-weight:600;display:block}
+.hint{color:var(--mut);font-size:.88rem}
+.why{color:var(--ink2);font-size:.85rem;font-style:italic}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:#f2f5f8;border-radius:6px;padding:8px}
+.kpi b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.kpi span{font-size:.78rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f2f5f8}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.scroll table{min-width:860px}
+.scroll td,.scroll th{overflow-wrap:break-word;word-break:normal}
+.progress{height:8px;background:#e6e9ee;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;background:var(--brand)}
+.empty{border:1px dashed #9aa5b5;border-radius:var(--r);padding:16px;color:var(--ink2);background:#fafbfc}
+.seg{display:inline-flex;border:1px solid #9aa5b5;border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;background:#fff}.seg button[aria-pressed=true]{background:#41C8C3;color:#002B49;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:10px;max-width:min(720px,94vw);width:100%}
+dialog::backdrop{background:rgba(20,33,61,.45)}
+details>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:.85rem}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.tabs button[aria-selected=true]{background:#41C8C3;color:#002B49;border-color:#41C8C3;font-weight:700}
+.doc h2{border-bottom:2px solid var(--brand);padding-bottom:4px}
+.home{max-width:980px;margin:24px auto;padding:0 16px}
+
+.dk{--t:#41C8C3;--tx:#0A514E;--ink:#002B49;--bd:#345166;--mu:#5B7385;--ln:#C8D0D7;--sf:#F7F7FB;color:var(--bd)}
+.dk section{background:#fff;border:1px solid var(--ln);border-radius:4px;margin:0 0 18px;position:relative;overflow:hidden}
+.dkcover{display:flex;flex-direction:column;min-height:520px;background:#002B49!important;color:#fff;border-color:#002B49!important}
+.dkaccent{height:0}
+.dkch{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 34px 0}
+.dkbrand{font-size:1.1rem;font-weight:700;color:#fff}
+.dkbsub{font-size:.66rem;color:#41C8C3;margin-top:2px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.dkdate{font-size:.75rem;color:#AAC0CE}
+.dkhero{flex:1;padding:26px 34px;display:flex;flex-direction:column;gap:14px}
+.dktag{align-self:flex-start;border-top:5px solid #41C8C3;padding:10px 0 0;font-size:.7rem;font-weight:700;color:#41C8C3;letter-spacing:.12em;text-transform:uppercase}
+.dkh1{font-size:2.5rem;font-weight:700;color:#41C8C3;letter-spacing:-.02em;line-height:1.1}
+.dkh2{font-size:.95rem;color:#DEE8EE;max-width:640px;line-height:1.55}
+.dkdemo{background:#FFF8E6;border:1px solid #FFCC66;color:#7A4800;font-weight:700;font-size:.78rem;padding:7px 12px;border-radius:6px;align-self:flex-start}
+.dkmeta{display:flex;flex-wrap:wrap;gap:34px}
+.dkmv{font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:-.01em}
+.dkml{font-size:.62rem;font-weight:700;color:#AAC0CE;text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.dkdiv{width:70px;height:4px;background:#41C8C3}
+.dkpills{display:flex;flex-wrap:wrap;gap:9px}
+.dkpill{display:flex;align-items:center;gap:8px;border:0;background:#0B3A5C;color:#fff;border-radius:2px;padding:8px 14px;font-size:.8rem}
+.dkpill b{color:#41C8C3}
+.dkpill.on{background:#41C8C3;color:#002B49}
+.dkpill.on b{color:#002B49}
+.dkheroBox{margin-top:auto;background:#41C8C3;border-radius:2px;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.dkhbl{font-size:.68rem;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:.1em}
+.dkhbv{font-size:2.4rem;font-weight:700;color:#002B49;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.dkhbs{display:flex;gap:30px}
+.dkhbs b{display:block;font-size:1.3rem;font-weight:700;color:#002B49}
+.dkhbs span{font-size:.6rem;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:.08em}
+.dkcf{border-top:1px solid #345166;padding:13px 34px;display:flex;justify-content:space-between;gap:20px;font-size:.68rem;color:#AAC0CE}
+.dkdis{max-width:420px;text-align:right;line-height:1.5}
+.dkslide{display:flex;flex-direction:column;min-height:430px;padding:0}
+.dkslide{border-top:6px solid #002B49!important}.dkslide .dksh{padding:22px 34px 12px;border-bottom:1px solid var(--ln);margin:0 0 18px;position:relative}.dkslide .dksh:before{content:'';display:block;width:56px;height:4px;background:#41C8C3;margin:0 0 12px}
+.dkk{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0A514E}
+.dksub{font-size:.88rem;color:#5B7385;margin:6px 0 0;max-width:720px;line-height:1.45}
+.dkcbr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dklogo{max-width:190px;max-height:58px;width:auto;height:auto;display:block;object-fit:contain}
+.logoPrev{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;display:inline-flex;align-items:center;justify-content:center;width:212px;height:80px;margin:8px 0}
+.logoPrev img{max-width:190px;max-height:58px;object-fit:contain}
+.dkslide h2{font-size:1.5rem;font-weight:700;color:var(--bd);margin:4px 0 0;border:0;padding:0}
+.dkbody{flex:1;padding:0 34px}
+.dkbody>*{margin:0 0 14px}
+.dklead{font-size:1.25rem;font-weight:700;color:var(--ink);line-height:1.35}
+.dkp{font-size:.95rem}
+.dkq{border-left:3px solid #41C8C3;padding:2px 0 2px 16px;margin:0 0 14px;font-size:1rem;color:var(--bd)}
+.dknote{font-size:.78rem;color:var(--mu);line-height:1.5}
+.dkwarn{background:#FFF8E6;border:1px solid #FFCC66;color:#7A4800;padding:9px 12px;border-radius:6px;font-size:.82rem}
+.dkul{margin:0 0 14px;padding-left:18px}
+.dkul li{font-size:.9rem;margin-bottom:7px}
+.dkkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dkkpi>div{background:#F0FCFD;border-left:3px solid #41C8C3;border-radius:8px;padding:13px 16px}
+.dkkpi b{display:block;font-size:1.3rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.dkkpi span{display:block;font-size:.7rem;color:var(--mu);margin-top:3px;line-height:1.35}
+.dkkv>div{display:flex;justify-content:space-between;gap:18px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.9rem}
+.dkkv b{color:var(--ink)}
+.dkbar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 108px;gap:14px;align-items:center;padding:5px 0;font-size:.88rem}
+.dktrack{height:12px;background:var(--ln);border-radius:2px;overflow:hidden;display:flex}
+.dktrack i{display:block;height:100%}
+.dktrack i.t2{background:#14A19C}.dktrack i.t1{background:#002B49}.dktrack i.t0{background:#8FA0AD}
+.dkbar b{text-align:right;font-size:.82rem}
+.dkbar b.t2{color:#0A514E}
+.dkfoot{border-top:1px solid var(--ln);margin-top:16px;padding:11px 34px;display:flex;justify-content:space-between;font-size:.68rem;color:var(--mu)}
+.dk table{font-size:.86rem}
+@media (max-width:760px){.dkh1{font-size:1.7rem}.dkkpi{grid-template-columns:1fr}.dkmeta{gap:18px}.dkbar{grid-template-columns:1fr;gap:4px}.dkcf,.dkdis{text-align:left}.dkcf{flex-direction:column}}
+.asm{color:#4b5563;background:#f6f8fb;border-style:dashed}
+.asmtag{background:#eef3fb;color:#2f4f7a;border:1px solid #cfdcef}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,76px);gap:4px;align-items:center;padding:8px 0;border-top:1px solid #e3e7ee}.shead{border-top:0;font-size:.85rem;color:var(--mut);text-align:center}.lvh{text-align:center}.lv{display:flex;justify-content:center;align-items:center;min-height:40px;cursor:pointer}.lv input{width:20px;height:20px;min-height:0;accent-color:var(--brand)}.lvt{position:absolute;left:-9999px}
+.slide{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 32px;margin-bottom:16px}.slide h2{font-size:1.5rem;color:var(--brand);border:0}.slide .foot{margin-top:18px;font-size:.78rem;color:var(--mut)}.bar{height:14px;background:#e6e9ee;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--mut)}
+#printArea{display:none}
+@media (max-width:1100px){.layout{grid-template-columns:190px minmax(0,1fr)}aside.sum{grid-column:1/-1;position:static;max-height:none}}
+@media (max-width:760px){.srow{grid-template-columns:repeat(4,1fr)}.srow>span:first-child{grid-column:1/-1;font-weight:600}.shead{display:none}.lv{flex-direction:column}.lvt{position:static;font-size:.8rem}.layout{grid-template-columns:minmax(0,1fr);padding:10px}nav.steps{position:static}nav.steps ol{display:flex;overflow-x:auto;gap:4px}nav.steps button{white-space:nowrap}.top{position:static}input[type=number]{width:100%}}
+@page{size:A4 landscape;margin:12mm}
+@page :first{margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+#printArea .slide{border:0;padding:0;margin:0;page-break-after:always;break-after:page;min-height:170mm}
+#printArea .dk section{border:0;border-radius:0;margin:0;page-break-after:always;break-after:page;page-break-inside:avoid}
+#printArea .dk section:last-child{page-break-after:avoid!important;break-after:avoid!important}
+#printArea .dkcover{min-height:100vh;height:100vh;overflow:hidden}
+#printArea .dkslide{min-height:calc(100vh - 24mm)}
+#printArea .dkkpi,#printArea .dkheroBox,#printArea table{page-break-inside:avoid;break-inside:avoid}
+#printArea .dk{font-size:10.5pt}
+body{background:#fff}.top,.layout,.banner,.skip,dialog{display:none!important}#printArea{display:block}#printArea .doc{font-size:11pt}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="app"></div>
+<div id="printArea" aria-hidden="true"></div>
+<div id="live" class="sr" role="status" aria-live="polite" style="position:absolute;left:-9999px"></div>
+<dialog id="dlg" aria-labelledby="dlgT"><div id="dlgBody"></div></dialog>
+<script>
+/* Value Discovery calculation engine. Pure, deterministic, no DOM. UMD. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VDEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var UNKNOWN = null; // null/undefined/'' means unknown; 0 means a real zero
+  function known(v) { return v !== null && v !== undefined && v !== '' && !(typeof v === 'number' && isNaN(v)); }
+  function num(v, d) { return known(v) ? Number(v) : d; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function pct(v) { return clamp(num(v, 0), 0, 100) / 100; }
+
+  var SCENARIOS = {
+    conservative: { label: 'Conservative', adoption: 0.7, improvement: 0.8, scope: 0.9, delay: 3 },
+    base: { label: 'Base', adoption: 1, improvement: 1, scope: 1, delay: 0 },
+    upside: { label: 'Upside', adoption: 1, improvement: 1.1, scope: 1, delay: 0 }
+  };
+
+  /* ---- validation ---- */
+  function validate(model) {
+    var errs = [];
+    var h = num(model.horizonMonths, 36);
+    if (!(h >= 1 && h <= 120)) errs.push({ field: 'horizonMonths', msg: 'Period must be between 1 and 120 months.' });
+    (model.benefits || []).forEach(function (b) {
+      ['eligibilityPct', 'improvementPct', 'realizationPct'].forEach(function (k) {
+        if (known(b[k]) && (b[k] < 0 || b[k] > 100)) errs.push({ field: b.id + '.' + k, msg: b.name + ': percentages must be between 0 and 100.' });
+      });
+      ['population', 'volume', 'minutesA', 'minutesB', 'rateA', 'rateB', 'unitCost'].forEach(function (k) {
+        if (known(b[k]) && b[k] < 0) errs.push({ field: b.id + '.' + k, msg: b.name + ': ' + k + ' cannot be negative.' });
+      });
+    });
+    (model.contracts || []).forEach(function (c) {
+      if (known(c.annual) && c.annual < 0) errs.push({ field: c.id + '.annual', msg: c.name + ': annual amount cannot be negative.' });
+      if (known(c.endMonth) && c.endMonth < 0) errs.push({ field: c.id + '.endMonth', msg: c.name + ': end month cannot be negative.' });
+    });
+    return errs;
+  }
+
+  /* ---- ramp: share of full effect reached in month m (1-based) given start month and ramp length ---- */
+  function rampAt(m, startMonth, rampMonths) {
+    var s = num(startMonth, 0), r = Math.max(0, num(rampMonths, 0));
+    if (m <= s) return 0;
+    if (r === 0) return 1;
+    return Math.min(1, (m - s) / r);
+  }
+
+  /* ---- annual baseline for a benefit (before improvement) ----
+     kind 'handling': volume per population per year, minutes at party A (provider) and B (employee)
+     kind 'volume' : population * volume * unitCost  (cash or avoidance)
+     kind 'flat'   : unitCost per year (e.g. licence spend)  */
+  function benefitBase(b, scen) {
+    var s = scen || SCENARIOS.base;
+    var elig = known(b.eligibilityPct) ? pct(b.eligibilityPct) : null;
+    if (elig === null) elig = 1;
+    var pop = num(b.population, null);
+    var out = { missing: [], cases: null, baselineCost: null, hoursA: null, hoursB: null, valueA: null, valueB: null };
+    var per = b.volumePeriod === 'month' ? 12 : 1;
+    if (b.kind === 'handling') {
+      if (!known(b.population)) out.missing.push('population');
+      if (!known(b.volume)) out.missing.push('baseline volume');
+      if (!known(b.minutesA)) out.missing.push('minutes per case (support)');
+      if (!known(b.rateA)) out.missing.push('support hourly cost');
+      if (out.missing.length) return out;
+      var cases = pop * elig * s.scope * b.volume * per;
+      out.cases = cases;
+      out.hoursA = cases * b.minutesA / 60;
+      out.valueA = out.hoursA * b.rateA;
+      out.hoursB = known(b.minutesB) ? cases * b.minutesB / 60 : 0;
+      out.valueB = known(b.rateB) && known(b.minutesB) ? out.hoursB * b.rateB : 0;
+      if (known(b.minutesB) && !known(b.rateB)) out.missing.push('employee hourly cost (hours still counted)');
+      out.baselineCost = out.valueA + out.valueB;
+      return out;
+    }
+    if (b.kind === 'flat') {
+      if (!known(b.unitCost)) { out.missing.push('annual spend'); return out; }
+      out.baselineCost = b.unitCost * elig * s.scope; return out;
+    }
+    // volume
+    if (!known(b.population)) out.missing.push('population');
+    if (!known(b.volume)) out.missing.push('baseline volume');
+    if (!known(b.unitCost)) out.missing.push('unit cost');
+    if (out.missing.length) return out;
+    out.cases = pop * elig * s.scope * b.volume * per;
+    out.baselineCost = out.cases * b.unitCost;
+    return out;
+  }
+
+  /* ---- monthly benefit stream for non-contract benefits ---- */
+  function evalBenefit(b, model, scen) {
+    var h = num(model.horizonMonths, 36);
+    var base = benefitBase(b, scen);
+    var res = { id: b.id, name: b.name, group: b.group || null, cls: b.cls || 'capacity', status: b.status || 'unvalidated',
+      base: base, missing: base.missing.slice(), included: false, months: new Array(h).fill(0), hoursMonths: new Array(h).fill(0), annualFull: 0, hoursFull: 0, notes: [] };
+    if (base.baselineCost === null || base.missing.some(function (m) { return m.indexOf('still counted') < 0; })) { res.excluded = 'Missing inputs: ' + base.missing.join(', '); return res; }
+    if (b.na) { res.excluded = 'Marked not applicable'; return res; }
+    var imp = known(b.improvementPct) ? pct(b.improvementPct) * scen.improvement : 0;
+    imp = Math.min(1, imp);
+    var adopt = (known(b.realizationPct) ? pct(b.realizationPct) : 1) * scen.adoption;
+    var start = num(b.startMonth, 0) + scen.delay, ramp = num(b.rampMonths, 0);
+    // benefits are bounded by the eligible baseline: improvement <= 100%, adoption <= 100%
+    var annualEffect = base.baselineCost * imp * adopt;
+    var hoursEffect = (base.hoursA || 0) * imp * adopt + (base.hoursB || 0) * imp * adopt;
+    // conversion: capacity valued in money is NOT cash. Only cls==='cash' counts as cash.
+    var capShare = b.cls === 'capacity';
+    res.annualFull = annualEffect; res.hoursFull = hoursEffect; res.included = true;
+    res.hoursSupport = (base.hoursA || 0) * imp * adopt; res.hoursEmployee = (base.hoursB || 0) * imp * adopt;
+    res.valueSupport = (base.valueA || 0) * imp * adopt; res.valueEmployee = (base.valueB || 0) * imp * adopt;
+    res.casesAvoided = base.cases === null ? null : base.cases * imp * adopt;
+    for (var m = 1; m <= h; m++) {
+      var r = rampAt(m, start, ramp);
+      res.months[m - 1] = annualEffect / 12 * r;
+      res.hoursMonths[m - 1] = hoursEffect / 12 * r;
+    }
+    return res;
+  }
+
+  /* ---- contracts: per-contract timing ----
+     c: annual, eligiblePct (removable share), retain (bool), readyMonth (replacement ready at end of month n, 0 = at start),
+        endMonth (current term ends after month n), termMonths (renewal term length, default 12), noticeMonths, terminationFee, dependencies */
+  function contractTiming(c, scen) {
+    var ready = known(c.readyMonth) ? c.readyMonth + scen.delay : null;
+    if (c.retain) return { start: null, reason: 'Retained' };
+    if (ready === null) return { start: null, reason: 'Replacement readiness unknown' };
+    if (!known(c.endMonth)) return { start: null, reason: 'Contract end date unknown' };
+    var term = Math.max(1, num(c.termMonths, 12));
+    var notice = Math.max(0, num(c.noticeMonths, 0));
+    var end = c.endMonth, guard = 0;
+    // first contractually permitted exit date on or after readiness; notice must also fit before that date
+    while ((end < ready || end - notice < Math.min(ready, end)) && guard < 100) { end += term; guard++; }
+    // notice rule: notice must be given at or after readiness decision (month `ready`), so end >= ready + notice
+    while (end < ready + notice && guard < 200) { end += term; guard++; }
+    return { start: end, reason: end === c.endMonth ? 'At current term end' : 'Deferred to first permitted exit after readiness' };
+  }
+
+  function evalContract(c, model, scen) {
+    var h = num(model.horizonMonths, 36);
+    var res = { id: c.id, name: c.name, cls: 'cash', status: c.status || 'unvalidated', months: new Array(h).fill(0), included: false, missing: [], excluded: null, startAfter: null, annualFull: 0, oneTime: 0 };
+    if (c.retain) { res.excluded = 'Retain existing capability'; return res; }
+    if (!known(c.annual)) { res.missing.push('annual amount'); res.excluded = 'Missing annual amount'; return res; }
+    if (!known(c.eligiblePct)) { res.missing.push('removable share'); res.excluded = 'Removable share unknown'; return res; }
+    var t = contractTiming(c, scen);
+    if (t.start === null) { res.excluded = t.reason; return res; }
+    var monthly = c.annual * pct(c.eligiblePct) * scen.scope / 12;
+    res.annualFull = monthly * 12; res.included = true; res.startAfter = t.start; res.timing = t.reason;
+    for (var m = 1; m <= h; m++) if (m > t.start) res.months[m - 1] = monthly;
+    res.oneTime = num(c.terminationFee, 0);
+    res.terminationMonth = t.start;
+    return res;
+  }
+
+  /* ---- overlap rules ----
+     Groups cap the sum of benefits in the group at the group's eligible baseline.
+     model.overlapGroups: [{id, name, capAnnual (optional)}]; if capAnnual unknown we cap at the largest member baseline. */
+  function applyOverlap(items, model) {
+    var groups = {};
+    items.forEach(function (it) { if (it.group && it.included) { (groups[it.group] = groups[it.group] || []).push(it); } });
+    var notes = [];
+    Object.keys(groups).forEach(function (g) {
+      var arr = groups[g];
+      if (arr.length < 2) return;
+      var def = (model.overlapGroups || []).filter(function (x) { return x.id === g; })[0] || { id: g, name: g };
+      var cap = known(def.capAnnual) ? def.capAnnual : Math.max.apply(null, arr.map(function (x) { return x.base ? (x.base.baselineCost || 0) : x.annualFull; }));
+      var sum = arr.reduce(function (a, x) { return a + x.annualFull; }, 0);
+      if (sum > cap && sum > 0) {
+        var f = cap / sum;
+        arr.forEach(function (x) { x.months = x.months.map(function (v) { return v * f; }); x.annualFull *= f; x.hoursFull = (x.hoursFull || 0) * f; x.hoursMonths = (x.hoursMonths || []).map(function (v) { return v * f; }); x.notes.push('Reduced by ' + Math.round((1 - f) * 100) + '% to avoid overlap in "' + (def.name || g) + '"'); });
+        notes.push({ group: g, name: def.name || g, before: sum, after: cap, factor: f });
+      }
+    });
+    return notes;
+  }
+
+  function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+  function addInto(t, a) { for (var i = 0; i < a.length; i++) t[i] += a[i]; }
+
+  /* ---- costs ----
+     model.costs: [{id,name,kind:'recurring'|'oneTime'|'customerEffort', amount, startMonth, endMonth, month (one-time), unknown?}] */
+  function evalCosts(model, scen) {
+    var h = num(model.horizonMonths, 36);
+    var months = new Array(h + 1).fill(0); // index 0 = month 0
+    var missing = [], rows = [];
+    (model.costs || []).forEach(function (c) {
+      var row = { id: c.id, name: c.name, kind: c.kind, total: 0, known: known(c.amount) };
+      if (!known(c.amount)) { missing.push(c.name); rows.push(row); return; }
+      if (c.kind === 'recurring') {
+        var from = num(c.startMonth, 1), to = known(c.endMonth) ? c.endMonth : h;
+        for (var m = Math.max(1, from); m <= Math.min(h, to); m++) { months[m] += c.amount; row.total += c.amount; }
+      } else {
+        var at = num(c.month, 0);
+        if (at >= 0 && at <= h) { months[at] += c.amount; row.total += c.amount; }
+      }
+      rows.push(row);
+    });
+    return { months: months, total: sum(months), missing: missing, rows: rows };
+  }
+
+  /* ---- payback: first month where cumulative net >= 0 after having been negative or at the first positive flow ---- */
+  function payback(netMonths) {
+    var cum = 0, everNeg = false;
+    for (var i = 0; i < netMonths.length; i++) {
+      cum += netMonths[i];
+      if (cum < -1e-9) everNeg = true;
+      else if (everNeg) return i;
+    }
+    if (!everNeg && cum > 0) return 0;
+    return null;
+  }
+
+  function reduceYear(months, h, y) { // sum months index 1..h for year y (1-based), months array indexed from month 1 at [0]
+    var s = 0; for (var m = (y - 1) * 12 + 1; m <= Math.min(h, y * 12); m++) s += months[m - 1]; return s;
+  }
+
+  function run(model, scenKey) {
+    var errs = validate(model);
+    var scen = SCENARIOS[scenKey || model.scenario || 'base'];
+    var h = num(model.horizonMonths, 36);
+    var out = { scenario: scenKey || model.scenario || 'base', horizon: h, errors: errs, valid: errs.length === 0 };
+    if (errs.length) return out;
+    var items = [];
+    (model.benefits || []).forEach(function (b) { items.push(evalBenefit(b, model, scen)); });
+    (model.contracts || []).forEach(function (c) { items.push(evalContract(c, model, scen)); });
+    out.overlapNotes = applyOverlap(items, model);
+    var fx = known(model.fx) && model.fx > 0 ? model.fx : 1;
+    var conv = num(model.capacityConversionPct, 0) / 100; // documented conversion of capacity to cash, default 0
+    var cash = new Array(h).fill(0), cap = new Array(h).fill(0), hours = new Array(h).fill(0), avoid = new Array(h).fill(0);
+    var sec = [];
+    items.forEach(function (it) {
+      if (!it.included) return;
+      if (it.cls === 'cash') addInto(cash, it.months);
+      else if (it.cls === 'avoidance') addInto(avoid, it.months);
+      else if (it.cls === 'capacity') { addInto(cap, it.months); addInto(hours, it.hoursMonths); }
+    });
+    var costs = evalCosts(model, scen);
+    // one-time contract termination fees are costs
+    var termFees = new Array(h + 1).fill(0);
+    items.forEach(function (it) { if (it.included && it.oneTime) { var at = Math.min(h, it.terminationMonth || 0); termFees[at] += it.oneTime; } });
+    var costMonths = costs.months.map(function (v, i) { return v + termFees[i]; });
+    var cashConverted = cap.map(function (v) { return v * conv; });
+    var netCash = new Array(h + 1).fill(0); // index 0 = month 0
+    for (var m = 1; m <= h; m++) netCash[m] = cash[m - 1] - costMonths[m];
+    netCash[0] = -costMonths[0];
+    var netEcon = netCash.slice(); for (m = 1; m <= h; m++) netEcon[m] += cap[m - 1] + avoid[m - 1];
+    var years = Math.ceil(h / 12), perYear = [];
+    for (var y = 1; y <= years; y++) perYear.push({ year: y, cash: reduceYear(cash, h, y), capacity: reduceYear(cap, h, y), hours: reduceYear(hours, h, y), avoidance: reduceYear(avoid, h, y) });
+    var totCash = sum(cash), totCap = sum(cap), totAvoid = sum(avoid), totHours = sum(hours);
+    var invest = costs.total + sum(termFees);
+    var incomplete = costs.missing.length > 0;
+    out.items = items; out.costs = costs; out.perYear = perYear;
+    out.totals = { cash: totCash, capacity: totCap, capacityHours: totHours, avoidance: totAvoid, investment: invest, capacityConvertedToCash: sum(cashConverted) };
+    out.year1Realized = perYear.length ? perYear[0].cash : 0;
+    out.fullRealizationAnnual = {
+      cash: sum(items.filter(function (i) { return i.included && i.cls === 'cash'; }).map(function (i) { return i.annualFull; })),
+      capacity: sum(items.filter(function (i) { return i.included && i.cls === 'capacity'; }).map(function (i) { return i.annualFull; })),
+      hours: sum(items.filter(function (i) { return i.included && i.cls === 'capacity'; }).map(function (i) { return i.hoursFull || 0; })),
+      avoidance: sum(items.filter(function (i) { return i.included && i.cls === 'avoidance'; }).map(function (i) { return i.annualFull; }))
+    };
+    out.netCash = totCash - invest;
+    out.netEconomic = totCash + totCap * 1 + totAvoid - invest;
+    out.roiCash = (invest > 0 && !incomplete) ? out.netCash / invest : null;
+    out.roiEconomic = (invest > 0 && !incomplete) ? out.netEconomic / invest : null;
+    out.roiNote = invest <= 0 ? 'No costs entered: ROI not calculated' : incomplete ? 'Some costs are unknown: ROI not calculated' : '';
+    var pbIdx = payback(netCash);
+    out.paybackMonthCash = pbIdx; // end of month index
+    out.paybackNote = pbIdx === null ? (totCash <= 0 ? 'No cash benefit in the period' : 'Payback not reached within ' + h + ' months') : '';
+    out.paybackMonthEconomic = payback(netEcon);
+    out.cumulativeCash = (function () { var c = 0; return netCash.map(function (v) { c += v; return c; }); })();
+    out.netMonths = netCash;
+    out.unknownCosts = costs.missing;
+    out.excluded = items.filter(function (i) { return !i.included; }).map(function (i) { return { id: i.id, name: i.name, reason: i.excluded }; });
+    out.currency = model.currency || 'USD'; out.fx = fx;
+    return out;
+  }
+
+  function compareScenarios(model) {
+    var o = {}; Object.keys(SCENARIOS).forEach(function (k) { o[k] = run(model, k); }); return o;
+  }
+
+  /* Challenge severity prioritises conversations only; it never changes a dollar. */
+  function priorityOrder(model) {
+    var res = run(model);
+    return (res.items || []).slice().sort(function (a, b) {
+      var pa = (model.priority && model.priority[a.id]) || 0, pb = (model.priority && model.priority[b.id]) || 0;
+      return pb - pa || b.annualFull - a.annualFull;
+    }).map(function (i) { return i.id; });
+  }
+
+  /* Currency change preserves economic meaning: amounts stored in base currency units are re-expressed, not rescaled. */
+  function convertAmount(amount, fromRate, toRate) { // rates = units of currency per 1 USD
+    if (!known(amount)) return amount; return amount / fromRate * toRate;
+  }
+  function changeCurrency(model, newCode, newRate) {
+    var oldRate = known(model.fx) && model.fx > 0 ? model.fx : 1;
+    var m = JSON.parse(JSON.stringify(model));
+    var f = function (v) { return convertAmount(v, oldRate, newRate); };
+    (m.benefits || []).forEach(function (b) { ['rateA', 'rateB', 'unitCost'].forEach(function (k) { if (known(b[k])) b[k] = f(b[k]); }); });
+    (m.contracts || []).forEach(function (c) { if (known(c.annual)) c.annual = f(c.annual); if (known(c.terminationFee)) c.terminationFee = f(c.terminationFee); });
+    (m.costs || []).forEach(function (c) { if (known(c.amount)) c.amount = f(c.amount); });
+    m.currencyHistory = (m.currencyHistory || []).concat([{ from: m.currency, to: newCode, rateFrom: oldRate, rateTo: newRate }]);
+    m.currency = newCode; m.fx = newRate; return m;
+  }
+
+  return { run: run, compareScenarios: compareScenarios, validate: validate, SCENARIOS: SCENARIOS, known: known, priorityOrder: priorityOrder, changeCurrency: changeCurrency, contractTiming: contractTiming, payback: payback, benefitBase: benefitBase };
+});
+
+</script>
+<script>
+(function(){
+'use strict';
+var E=window.VDEngine, known=E.known;
+
+/* ================= helpers ================= */
+function h(tag,attrs){var el=document.createElement(tag);attrs=attrs||{};Object.keys(attrs).forEach(function(k){var v=attrs[k];if(v===null||v===undefined||v===false)return;if(k==='class')el.className=v;else if(k==='text')el.textContent=v;else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),v);else if(v===true)el.setAttribute(k,'');else el.setAttribute(k,v)});for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c===null||c===undefined||c===false)continue;if(Array.isArray(c))c.forEach(function(x){if(x!=null&&x!==false)el.appendChild(typeof x==='string'?document.createTextNode(x):x)});else el.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c)}return el}
+function uid(){return 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function announce(t){var l=document.getElementById('live');l.textContent='';setTimeout(function(){l.textContent=t},30)}
+function today(){return new Date().toISOString().slice(0,10)}
+var CUR={USD:'en-US',INR:'en-IN',SGD:'en-SG',AUD:'en-AU',GBP:'en-GB',EUR:'de-DE'};
+function money(v,cur,compact){if(!known(v))return 'Unknown';cur=cur||(A&&A.currency)||'USD';try{return new Intl.NumberFormat(CUR[cur]||'en-US',{style:'currency',currency:cur,maximumFractionDigits:compact?1:0,notation:compact?'compact':'standard'}).format(v)}catch(e){return cur+' '+Math.round(v)}}
+function hrs(v){return known(v)?(Math.round(v*10)/10).toLocaleString('en-US')+' h':'Unknown'}
+function pc(v){return known(v)?(Math.round(v*1000)/10)+'%':'n/a'}
+function mlabel(i){return i===null||i===undefined?'Not reached':'End of month '+i}
+
+/* ================= question catalog ================= */
+var PRI=[['cost','Reduce cost'],['security','Improve security'],['productivity','Improve productivity'],['compliance','Compliance and audit'],['consol','Consolidate tools'],['growth','Support growth']];
+var SECS=[['why','1. Why now and challenges','Why is this being looked at, and what hurts today?'],['env','2. Environment and numbers','Who and what is in scope, and where does time go?'],['imp','3. Value and cost','Benefits, contracts, capabilities and cost of change'],['next','4. Next steps','Success measures, evidence and actions'],['out','Outputs','Summaries and documents']];
+var STEPQ={why:['why'],env:['env','prob'],imp:['imp'],next:[]};
+var CH=[
+['pw','Password resets and lockouts keep the help desk busy',['reset','lock']],
+['onb','Onboarding new joiners is slow and manual',['join']],
+['off','Access is not removed or adjusted promptly when people leave or move',['leave','move']],
+['tools','Too many separate tools, directories or logins to manage',[]],
+['onprem','We rely on on-premises directory or domain servers',[]],
+['dev','Device management and patching is inconsistent',['dev']],
+['mfa','Multi-factor authentication is weak or inconsistent',[]],
+['audit','Audit and compliance evidence takes too long to produce',[]],
+['ux','Employees find signing in frustrating',['reset','lock']]];
+var LV=['None','Low','Medium','High'];
+var RATES={
+US:{name:'United States',cur:'USD',help:29.01,emp:23.8,period:'May 2024',src:'US Bureau of Labor Statistics, Occupational Employment and Wages: computer user support specialists median annual wage $60,340 and all-occupations median $49,500, divided by 2,080 hours',url:'https://www.bls.gov/ooh/computer-and-information-technology/computer-support-specialists.htm',onCost:1/0.70,onCostSrc:'BLS Employer Costs for Employee Compensation, June 2026: wages and salaries are 70.0% of private industry employer cost'},
+AU:{name:'Australia',cur:'AUD',help:45,emp:47,period:'May 2025',src:'ABS Survey of Employee Earnings and Hours via Jobs and Skills Australia: median hourly earnings, ICT support technicians (AUD 45) and all occupations (AUD 47), before tax',url:'https://www.jobsandskills.gov.au/data/labour-market-insights/occupations/3131-ict-support-technicians'},
+SG:{name:'Singapore',cur:'SGD',url:'https://stats.mom.gov.sg/Pages/Occupational-Wages-Tables2025.aspx',missing:'Singapore MOM publishes occupational wage tables as downloadable spreadsheets. No help desk figure was retrieved here, so enter it from the MOM table.'},
+IN:{name:'India',cur:'INR',url:'https://mospi.gov.in',missing:'No official occupation-level wage figure for IT support was retrieved. Enter the customer\'s own payroll figure.'}};
+var QBY={};
+var Q=[
+{id:'whyNow',s:'why',q:1,t:'choice',label:'What is driving this review now?',hint:'Example: a contract renewal in six months.',why:'Sets the narrative and which outcomes lead the summary.',opts:['Contract renewal','Security incident or audit finding','Growth or acquisition','Cost pressure','Tool consolidation','Other']},
+{id:'whyNote',s:'why',q:1,t:'text',label:'In the customer\'s words, what needs to change?',hint:'Example: "We cannot onboard 200 people a quarter with the current process."',why:'Keeps the customer voice in every output.'},
+{id:'prio',s:'why',q:0,t:'multi',label:'Which outcomes matter most?',hint:'Pick up to three. This orders the conversation only; it never changes a dollar figure.',why:'Prioritises discussion and relevance of detailed questions.',opts:PRI},
+{id:'industry',s:'why',q:0,t:'choice',label:'Industry',hint:'Example: software, financial services, healthcare.',why:'Adjusts which compliance prompts are relevant.',opts:['Software and technology','Financial services','Healthcare','Education','Manufacturing and retail','Public sector','Other']},
+{id:'timing',s:'why',q:0,t:'text',label:'Key dates (renewals, audits, go-lives)',hint:'Example: IdP renewal 30 Sep, audit window in March.',why:'Contract and rollout timing drive when value starts.'},
+{id:'emp',s:'env',q:1,t:'n',label:'Employees in the organisation',hint:'Example: 3,000.',why:'Denominator for coverage and context.',unit:'people'},
+{id:'users',s:'env',q:0,t:'n',label:'Users in scope for this evaluation',hint:'Example: 250 of 3,000 for a pilot business unit.',why:'Benefits are calculated on this population only.',unit:'users'},
+{id:'contr',s:'env',q:0,t:'n',label:'Contractors in scope',hint:'Counted separately because lifecycle differs.',why:'Contractors often have shorter lifecycles.',unit:'people'},
+{id:'regions',s:'env',q:0,t:'text',label:'Regions and business units',hint:'Example: India, Singapore, Australia.',why:'Rollout phasing and rate differences.'},
+{id:'phases',s:'env',q:0,t:'text',label:'Rollout phases',hint:'Example: Phase 1 pilot 250 users, Phase 2 all engineering.',why:'Phasing sets benefit start dates.'},
+{id:'devices',s:'env',q:0,t:'n',label:'Devices in scope',hint:'Laptops, desktops and mobile devices that would be managed.',why:'Population for device administration benefits.',unit:'devices'},
+{id:'osmix',s:'env',q:0,t:'text',label:'Operating systems and ownership mix',hint:'Example: 70% macOS, 25% Windows, 5% Linux; 20% personal phones.',why:'Platform support and fit checks depend on this.'},
+{id:'shared',s:'env',q:0,t:'n',label:'Shared or kiosk devices',hint:'Devices used by several people.',why:'Shared devices change identity and enrolment design.',unit:'devices'},
+{id:'servers',s:'env',q:0,t:'n',label:'Servers needing user access control',hint:'Linux and Windows servers.',why:'Server access is a distinct use case.',unit:'servers'},
+{id:'dir',s:'env',q:1,t:'choice',label:'Primary directory today',hint:'Where accounts are mastered.',why:'Determines migration approach and prerequisites.',opts:['On-premises Active Directory','Microsoft Entra ID','Google Workspace','Another cloud directory','No central directory','Other']},
+{id:'apps',s:'env',q:1,t:'n',label:'Unique applications in use',hint:'Count each application once. Example: 120.',why:'Denominator for single sign-on coverage.',unit:'apps'},
+{id:'ssoApps',s:'env',q:0,t:'n',label:'Applications already behind single sign-on',hint:'Must not exceed unique applications.',why:'Coverage is SSO apps divided by unique apps.',unit:'apps'},
+{id:'protos',s:'env',q:0,t:'multi',label:'Protocols and access methods in use',hint:'Select all that apply.',why:'Each protocol needs its own fit check.',opts:[['saml','SAML'],['oidc','OIDC'],['ldap','LDAP'],['radius','RADIUS'],['kerb','Kerberos or NTLM'],['vpn','VPN'],['wifi','Wi-Fi authentication'],['cert','Certificates']]},
+{id:'resets',s:'prob',q:1,t:'n',label:'Password resets per user per year',hint:'Example: 2. Use the help desk report if you have one.',why:'Volume driver for support effort.',unit:'per user per year',ben:'reset'},
+{id:'resetMinA',s:'prob',q:0,t:'n',label:'Help desk minutes per reset',hint:'Example: 15.',why:'Support effort per case.',unit:'minutes',ben:'reset'},
+{id:'rateA',s:'prob',q:0,t:'n',label:'Help desk cost per hour',hint:'Fully loaded. Example: 40.',why:'Converts support hours to a monetary equivalent.',unit:'per hour',money:1},
+{id:'resetMinB',s:'prob',q:0,t:'n',label:'Employee minutes lost per reset',hint:'Example: 10.',why:'Employee productivity effect.',unit:'minutes',ben:'reset'},
+{id:'rateB',s:'prob',q:0,t:'n',label:'Employee cost per hour',hint:'Fully loaded average. Example: 30.',why:'Converts employee hours to a monetary equivalent.',unit:'per hour',money:1},
+{id:'lockouts',s:'prob',q:0,t:'n',label:'Account lockouts and login problems per user per year',hint:'Separate from resets to avoid double counting.',why:'Counted in the same authentication allocation group as resets.',unit:'per user per year',ben:'lock'},
+{id:'joiners',s:'prob',q:1,t:'n',label:'New joiners per year',hint:'Example: 400.',why:'Volume driver for onboarding effort.',unit:'people per year',ben:'join'},
+{id:'joinIT',s:'prob',q:0,t:'n',label:'IT hours to onboard one person',hint:'Accounts, access and device setup. Example: 2.5.',why:'Onboarding effort for IT.',unit:'hours',ben:'join'},
+{id:'joinEmp',s:'prob',q:0,t:'n',label:'Hours before a new joiner is productive on IT access',hint:'Waiting for accounts and tools. Example: 4.',why:'Joiner and manager time lost.',unit:'hours',ben:'join'},
+{id:'leavers',s:'prob',q:0,t:'n',label:'Leavers per year',hint:'Kept separate from joiners and movers.',why:'Offboarding has its own risk and effort.',unit:'people per year',ben:'leave'},
+{id:'leaveIT',s:'prob',q:0,t:'n',label:'IT hours to offboard one person',hint:'Access removal and device recovery.',why:'Offboarding effort.',unit:'hours',ben:'leave'},
+{id:'movers',s:'prob',q:0,t:'n',label:'Internal movers per year',hint:'Role or team changes needing access changes.',why:'Movers are a distinct lifecycle event.',unit:'people per year',ben:'move'},
+{id:'moveIT',s:'prob',q:0,t:'n',label:'IT hours per mover',hint:'Example: 1.',why:'Access change effort.',unit:'hours',ben:'move'},
+{id:'devHrs',s:'prob',q:0,t:'n',label:'IT hours per device per year for administration and patching',hint:'Exclude first-time setup counted under onboarding. Example: 3.',why:'Device administration effort, allocated against onboarding device setup.',unit:'hours per device',ben:'dev'},
+{id:'painNote',s:'prob',q:1,t:'text',label:'Which problem hurts most today, and what does it cost the business?',hint:'Example: Audit findings on leaver access, two in the last year.',why:'Captures outcomes that have no cash value.'},
+{id:'impReset',s:'imp',q:0,t:'n',label:'Expected reduction in password reset cases',hint:'Percent. Enter your assumption or the customer\'s target.',why:'Improvement is bounded at 100% of the eligible baseline.',unit:'%',pct:1,ben:'reset'},
+{id:'impLock',s:'imp',q:0,t:'n',label:'Expected reduction in lockouts and login problems',hint:'Percent.',why:'',unit:'%',pct:1,ben:'lock'},
+{id:'impJoin',s:'imp',q:0,t:'n',label:'Expected reduction in onboarding effort',hint:'Percent.',why:'',unit:'%',pct:1,ben:'join'},
+{id:'impLeave',s:'imp',q:0,t:'n',label:'Expected reduction in offboarding effort',hint:'Percent.',why:'',unit:'%',pct:1,ben:'leave'},
+{id:'impMove',s:'imp',q:0,t:'n',label:'Expected reduction in mover effort',hint:'Percent.',why:'',unit:'%',pct:1,ben:'move'},
+{id:'impDev',s:'imp',q:0,t:'n',label:'Expected reduction in device administration effort',hint:'Percent.',why:'',unit:'%',pct:1,ben:'dev'},
+{id:'real',s:'imp',q:0,t:'n',label:'Adoption and realisation',hint:'Share of the eligible population that actually changes behaviour. Example: 80.',why:'Applies to every benefit; scenarios adjust it.',unit:'%',pct:1},
+{id:'startM',s:'imp',q:0,t:'n',label:'Month benefits begin',hint:'Months after contract signature. Example: 3.',why:'Phasing and dependencies.',unit:'months'},
+{id:'rampM',s:'imp',q:0,t:'n',label:'Months to reach full effect',hint:'Example: 6.',why:'Ramp avoids full value on day one.',unit:'months'}
+];
+Q.forEach(function(q){QBY[q.id]=q});
+
+var BEN=[['reset','Password resets','auth'],['lock','Lockouts and login problems','auth'],['join','Joiner onboarding','device'],['leave','Leaver offboarding',null],['move','Mover access changes',null],['dev','Device administration and patching','device']];
+var COSTQ=[
+{id:'subPU',label:'Subscription price per user per month (customer quote)',hint:'Use the quote you have been given, not a list price.',money:1},
+{id:'subUsers',q:0,label:'Licensed users',hint:'Defaults to users in scope if left blank.'},
+{id:'subStart',q:0,label:'Subscription starts in month',hint:'Example: 1.'},
+{id:'impl',label:'Implementation and professional services (one-time)',hint:'Quoted fee.',money:1},
+{id:'migr',label:'Migration, integration and training (one-time)',hint:'Include partner and internal estimates.',money:1},
+{id:'effortH',label:'Customer effort hours (one-time)',hint:'Project time from the customer team.'},
+{id:'parM',q:0,label:'Months of parallel operation',hint:'Old and new run together.'},
+{id:'parC',q:0,label:'Monthly cost of parallel operation',hint:'Retained licences or systems during the overlap.',money:1}
+];
+COSTQ.forEach(function(c){if(!QBY[c.id])QBY[c.id]={id:c.id,label:c.label,s:'imp',q:c.q===0?0:1,t:'n'}});
+var CAPS=[
+['ad','Retire on-premises Active Directory','Cloud directory replacing domain controllers','Applications, servers and devices that rely on Kerberos, NTLM or Group Policy','Application and server dependency inventory','Requires SE validation','Dependency review; proof of concept for the hardest workload','Directory servers retired once nothing depends on them',1],
+['kerb','Kerberos and NTLM dependent applications','Partial fit: depends on the application','Which applications require Kerberos or NTLM and whether they can use SAML, OIDC or LDAP instead','Application list with authentication method','Partial fit','Per-application test','Residual domain services may be retained',1],
+['sso','Single sign-on for web applications','SAML or OIDC federation','Application supports SAML or OIDC; catalogue or custom configuration','Unique application list with protocol','Requires SE validation','Test two representative applications','Fewer passwords; faster access',0],
+['life','Joiner, mover and leaver automation','Lifecycle provisioning from an HR source or API','HR system integration; target applications support provisioning','HR source and target application list','Requires SE validation','Test one HR source and two targets','Faster onboarding; timely removal of access',0],
+['mfa','Multi-factor authentication','MFA policy for users and applications','Enrolment plan; legacy protocols that cannot enforce MFA','Applications and access paths without MFA today','Requires SE validation','Pilot group enrolment','Reduced credential risk',0],
+['mdm','Device management by platform','Platform-specific MDM and policy','Enrolment path per operating system and ownership model; Apple or Android enrolment prerequisites','Device counts per platform and ownership','Requires SE validation','Enrol one device per platform','Consistent configuration and reporting',1],
+['patch','Patching and OS update control','Patch policy per platform','Which platforms and update types are covered; existing patch tooling','Current patch compliance','Requires SE validation','Pilot on a test group','Improved patch currency',1],
+['rad','Network authentication (Wi-Fi, VPN)','RADIUS-based authentication','Network equipment support; certificate or credential method','Network vendors and methods in use','Requires SE validation','Test with one access point or VPN','Retire network authentication servers',1],
+['ldap','LDAP-dependent applications','Cloud LDAP','Application LDAP version, bind and attribute needs','Application list with LDAP usage','Requires SE validation','Bind test','Remove directory servers',1],
+['entra','Coexistence with Microsoft Entra ID','Integration with an existing Entra tenant','Which Microsoft services stay; licensing that is bundled','Microsoft licence bundle and what is used','Requires SE validation','Review of Microsoft entitlements and integration points','Only genuinely reducible spend counted',1],
+['trust','Device trust and conditional access','Access decisions based on device posture','Managed device coverage; supported platforms','Policy requirements','Requires SE validation','Policy walk-through','Access limited to trusted devices',1],
+['mam','Mobile application protection','Application-level controls on mobile','Platform and ownership model; application support','BYOD policy','Requires SE validation','Confirm with product documentation','Data protected on personal devices',1],
+['pki','Certificates and PKI','Certificate issuance and distribution','Certificate authority in use; use cases (Wi-Fi, VPN, devices)','Current PKI inventory','Requires SE validation','Design review','Retire or reduce certificate tooling',1],
+['pam','Privileged access and governance','Privileged and governance controls','Required approvals, recertification and audit evidence','Current privileged access process','Requires SE validation','Requirements mapping','Closes audit findings',1],
+['off','Offline or disconnected operation','Behaviour of managed devices without connectivity','Sites with limited connectivity; cached credential needs','Site list','Requires SE validation','Test on a disconnected device','Operation at remote sites',1]
+];
+var CAPSTAT=['Validated','Requires SE validation','Partial fit','Retain existing capability'];
+var SRC=[['','Not stated'],['measured','Customer measured'],['estimate','Customer estimate'],['benchmark','External benchmark'],['illustr','Illustrative'],['unknown','Unknown']];
+var CLS=[['capacity','Capacity released (not cash)'],['cash','Cash saving (documented)'],['avoidance','Cost avoidance']];
+var VSTAT=[['unvalidated','Unvalidated'],['estimated','Estimated'],['confirmed','Customer confirmed']];
+var SOURCES=[
+['JumpCloud blog: How to Use JumpCloud\'s TCO Calculator','https://jumpcloud.com/blog/how-to-use-jumpclouds-tco-calculator','JumpCloud','2026-11-22','Structure of cost comparison (direct and indirect costs, timeframe, up to three items).','Describes a Google Sheets tool; this app does not replicate it.'],
+['JumpCloud pricing','https://jumpcloud.com/pricing','JumpCloud','2026-11-22','Confirms pricing is published per user per month with annual or monthly billing.','Third-party sites list inconsistent prices. No list price is used in calculations; use the customer quote.'],
+['JumpCloud trademarks and guidelines','https://jumpcloud.com/legal/trademarks','JumpCloud','2026-11-22','Use approved artwork only; do not imply affiliation or endorsement.','No approved logo asset was available, so this app uses a plain text label and makes no endorsement claim.'],
+['Nielsen Norman Group: Progressive Disclosure','https://www.nngroup.com/videos/progressive-disclosure/','Nielsen Norman Group','2026-11-22','Defer advanced features to secondary screens; informs Quick versus Detailed discovery.','Search returned the NN/g video page and secondary summaries; full article text was not read.'],
+['W3C WAI: Forms Tutorial','https://www.w3.org/WAI/tutorials/forms/','W3C','2026-11-22','Labels, instructions, grouping, validation and error messages.','Tutorial guidance; not a conformance test.'],
+['WCAG 2.2 (W3C Recommendation)','https://www.w3.org/TR/WCAG22/','W3C','2026-11-22','Target conformance level AA, including focus, target size and reflow.','Automated checks cover only part of WCAG; manual review is documented separately.'],
+['Playwright: Best Practices','https://playwright.dev/docs/best-practices','Playwright','2026-11-22','Role and label locators, web-first assertions, isolated tests.','Test approach only.'],
+['JumpCloud product documentation (feature availability)','https://jumpcloud.com/support','JumpCloud','Not checked','Needed to verify each sensitive capability claim.','NOT RETRIEVED in this build. Every sensitive capability defaults to "Requires SE validation".']
+];
+
+/* ================= state ================= */
+var A=null, view='home', step='why', tab='exec', storageOK=true, memStore={}, saveState='Not saved', mode='quick';
+var IDX_KEY='vd2:index';
+function store(){try{var k='vd2:probe';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch(e){storageOK=false;return null}}
+var LS=store();
+function sGet(k){try{return LS?LS.getItem(k):(memStore[k]||null)}catch(e){storageOK=false;return memStore[k]||null}}
+function sSet(k,v){try{if(LS)LS.setItem(k,v);else memStore[k]=v;return true}catch(e){storageOK=false;memStore[k]=v;return false}}
+function sDel(k){try{if(LS)LS.removeItem(k);else delete memStore[k]}catch(e){delete memStore[k]}}
+function index(){try{return JSON.parse(sGet(IDX_KEY)||'[]')}catch(e){return []}}
+function newAssessment(demo){
+  var a={version:2,id:uid(),name:demo?'Demo assessment (sample data)':'Untitled assessment',customer:demo?'Demo Co (sample data)':'',demo:!!demo,mode:'quick',created:today(),
+    currency:'USD',fx:1,fxNote:'',horizon:36,scenario:'base',capConv:0,ans:{},benefit:{},contracts:[],capStatus:{},evid:{},actions:[],success:[],risk:{mfa:{b:'',t:''},unm:{b:'',t:''},patch:{b:'',t:''}},sev:{},logo:null,assumed:{},rateCountry:'US',rateSrc:'',salesNotes:'',overlapNotes:'',saved:null};
+  if(demo){var d={whyNow:'Contract renewal',whyNote:'Sample: renewal approaching and onboarding is slow.',prio:['cost','productivity'],emp:3000,users:1000,devices:1100,dir:'Microsoft Entra ID',apps:120,resets:2,resetMinA:15,rateA:40,resetMinB:10,rateB:30,joiners:300,joinIT:2.5,impReset:50,real:80,startM:3,rampM:6,impJoin:40};
+    Object.keys(d).forEach(function(k){a.ans[k]={v:d[k],st:'known'};if(typeof d[k]==='number')a.evid[k]={src:'illustr'}});
+    a.contracts.push({id:uid(),name:'Sample legacy IdP',annual:120000,eligiblePct:100,readyMonth:0,endMonth:6,termMonths:12,noticeMonths:0,terminationFee:null,retain:false,status:'unvalidated',deps:''});
+    a.ans.subPU={v:2,st:'known'};a.ans.impl={v:12000,st:'known'};a.ans.migr={v:0,st:'known'};a.ans.effortH={v:0,st:'known'};}
+  if(demo)a.sev={pw:3,onb:2,off:0,tools:2,onprem:1,dev:1,mfa:3,audit:2,ux:1};
+  return a}
+function persist(){return;if(!A)return;A.saved=new Date().toISOString();var ok=sSet('vd2:a:'+A.id,JSON.stringify(A));var ix=index().filter(function(x){return x.id!==A.id});ix.unshift({id:A.id,name:A.name,customer:A.customer,demo:A.demo,saved:A.saved});sSet(IDX_KEY,JSON.stringify(ix));saveState=storageOK&&ok?'Saved '+new Date().toLocaleTimeString():'Not saved to this browser. Export JSON to keep your work.';var s=document.getElementById('saveSt');if(s){s.textContent=saveState;s.className='pill '+(storageOK&&ok?'ok':'bad')}var b=document.getElementById('stBanner');if(b)b.hidden=storageOK}
+var saveT=null;function touch(){return;saveState='Saving...';var s=document.getElementById('saveSt');if(s){s.textContent=saveState;s.className='pill mut'}clearTimeout(saveT);saveT=setTimeout(persist,400)}
+function load(id){var raw=sGet('vd2:a:'+id);if(!raw)return null;try{return migrate(JSON.parse(raw))}catch(e){return null}}
+function migrate(o){if(!o||typeof o!=='object'||!o.id||!o.ans)throw new Error('Not an assessment file');var d=newAssessment(false);Object.keys(d).forEach(function(k){if(o[k]===undefined)o[k]=d[k]});o.version=2;if(!o.risk)o.risk=d.risk;return o}
+
+/* ================= value access and model ================= */
+function qdef(id){for(var i=0;i<Q.length;i++)if(Q[i].id===id)return Q[i];return null}
+function V(id){var a=A.ans[id];if(!a||a.v===''||a.v===null||a.v===undefined){if(a&&a.st&&a.st!=='known')return null;var as=(A.assumed||{})[id];return as===undefined?null:as}
+  if(!a)return null;if(a.st&&a.st!=='known')return null;if(a.v===''||a.v===null||a.v===undefined)return null;return typeof a.v==='number'?a.v:null}
+function st(id){var a=A.ans[id];return a?(a.st||'known'):'blank'}
+function perBen(b){return A.benefit[b]||(A.benefit[b]={cls:'capacity',status:'unvalidated',na:false,elig:100})}
+function buildModel(){
+  var m={horizonMonths:A.horizon,currency:A.currency,fx:A.fx,scenario:A.scenario,capacityConversionPct:A.capConv,benefits:[],contracts:[],costs:[],overlapGroups:[]};
+  var common={eligibilityPct:null,realizationPct:V('real'),startMonth:V('startM')===null?0:V('startM'),rampMonths:V('rampM')===null?0:V('rampM')};
+  function add(id,name,group,p){var pb=perBen(id);var b=Object.assign({id:id,name:name,group:group,kind:'handling',cls:pb.cls,status:pb.status,na:pb.na},common,p);b.eligibilityPct=known(pb.elig)?pb.elig:100;m.benefits.push(b)}
+  add('reset','Password resets','auth',{population:V('users'),volume:V('resets'),volumePeriod:'year',minutesA:V('resetMinA'),rateA:V('rateA'),minutesB:V('resetMinB'),rateB:V('rateB'),improvementPct:V('impReset')});
+  add('lock','Lockouts and login problems','auth',{population:V('users'),volume:V('lockouts'),volumePeriod:'year',minutesA:V('resetMinA'),rateA:V('rateA'),minutesB:V('resetMinB'),rateB:V('rateB'),improvementPct:V('impLock')});
+  add('join','Joiner onboarding','device',{population:V('joiners'),volume:1,volumePeriod:'year',minutesA:V('joinIT')===null?null:V('joinIT')*60,rateA:V('rateA'),minutesB:V('joinEmp')===null?0:V('joinEmp')*60,rateB:V('rateB'),improvementPct:V('impJoin')});
+  add('leave','Leaver offboarding',null,{population:V('leavers'),volume:1,volumePeriod:'year',minutesA:V('leaveIT')===null?null:V('leaveIT')*60,rateA:V('rateA'),minutesB:0,rateB:V('rateB'),improvementPct:V('impLeave')});
+  add('move','Mover access changes',null,{population:V('movers'),volume:1,volumePeriod:'year',minutesA:V('moveIT')===null?null:V('moveIT')*60,rateA:V('rateA'),minutesB:0,rateB:V('rateB'),improvementPct:V('impMove')});
+  add('dev','Device administration and patching','device',{population:V('devices'),volume:V('devHrs'),volumePeriod:'year',minutesA:60,rateA:V('rateA'),minutesB:0,rateB:V('rateB'),improvementPct:V('impDev')});
+  var noRollout=(V('users')===0);
+  A.contracts.forEach(function(c){m.contracts.push({id:c.id,name:c.name||'Contract',annual:num(c.annual),eligiblePct:num(c.eligiblePct),readyMonth:noRollout?null:num(c.readyMonth),endMonth:num(c.endMonth),termMonths:num(c.termMonths),noticeMonths:num(c.noticeMonths),terminationFee:num(c.terminationFee),retain:!!c.retain,status:c.status})});
+  var pu=V('subPU'),lu=V('subUsers')===null?V('users'):V('subUsers');
+  var sub=(pu!==null&&lu!==null)?pu*lu:null;
+  m.costs.push({id:'sub',name:'Subscription',kind:'recurring',amount:sub,startMonth:V('subStart')===null?1:V('subStart')});
+  m.costs.push({id:'impl',name:'Implementation and services',kind:'oneTime',amount:V('impl'),month:0});
+  m.costs.push({id:'migr',name:'Migration, integration and training',kind:'oneTime',amount:V('migr'),month:0});
+  var eh=V('effortH');m.costs.push({id:'eff',name:'Customer effort',kind:'oneTime',amount:eh===null?null:(eh===0?0:(V('rateB')===null?null:eh*V('rateB'))),month:0});
+  if(V('parM')!==null||V('parC')!==null){var pm=V('parM'),pcst=V('parC');m.costs.push({id:'par',name:'Parallel operation',kind:'recurring',amount:pcst,startMonth:1,endMonth:pm===null?null:pm})}
+  return m}
+function num(v){return v===''||v===undefined||v===null?null:Number(v)}
+var RES=null;
+function compute(){applyAssumptions();var m=buildModel();RES=E.run(m);RES.model=m;RES.scen=E.compareScenarios(m);return RES}
+
+/* ================= evidence coverage ================= */
+function numericQs(){return Q.filter(function(q){return q.t==='n'})}
+function coverage(){var ns=numericQs().filter(function(q){return st(q.id)!=='na'});var tot=0,mes=0,est=0,ben=0,ill=0,unk=0;ns.forEach(function(q){if(V(q.id)===null){return}tot++;var s=(A.evid[q.id]||{}).src||'';if(s==='measured')mes++;else if(s==='estimate')est++;else if(s==='benchmark')ben++;else if(s==='illustr')ill++;else unk++});return{entered:tot,measured:mes,estimate:est,benchmark:ben,illustr:ill,unstated:unk}}
+function trust(){var c=coverage();if(!c.entered)return{t:'No figures yet',c:'mut'};if(c.illustr>0)return{t:'Contains illustrative values',c:'warn'};if(c.unstated>0)return{t:'Some sources not stated',c:'warn'};return{t:'Customer-provided figures',c:'ok'}}
+
+/* ================= relevance, progress ================= */
+function visibleQs(sec){var ss=STEPQ[sec]||[];return Q.filter(function(q){return ss.indexOf(q.s)>-1&&(mode==='detailed'||q.q)&&relevant(q)})}
+function progress(sec){var qs=visibleQs(sec);if(!qs.length)return 0;var d=qs.filter(function(q){var a=A.ans[q.id];return a&&((a.st&&a.st!=='known')||(a.v!==''&&a.v!==undefined&&a.v!==null&&!(Array.isArray(a.v)&&!a.v.length)))}).length;return Math.round(d/qs.length*100)}
+function overall(){var qs=Q.filter(function(q){return mode==='detailed'||q.q});var d=qs.filter(function(q){var a=A.ans[q.id];return a&&((a.st&&a.st!=='known')||(a.v!==''&&a.v!==undefined&&a.v!==null&&!(Array.isArray(a.v)&&!a.v.length)))}).length;return qs.length?Math.round(d/qs.length*100):0}
+function relevant(q){if(q.ben&&A.benefit[q.ben]&&A.benefit[q.ben].na)return false;var p=(A.ans.prio&&A.ans.prio.v)||[];if(mode!=='detailed'||!p.length)return true;if(q.s==='env'&&['shared','servers','protos','osmix'].indexOf(q.id)>-1)return p.indexOf('security')>-1||p.indexOf('consol')>-1||p.indexOf('compliance')>-1||p.indexOf('productivity')>-1;return true}
+
+/* ================= rendering: shell ================= */
+var root=document.getElementById('app');
+function render(){
+  root.textContent='';
+  if(view==='home'){root.appendChild(renderHome());return}
+  compute();
+  var top=h('header',{class:'top'},
+    h('span',{class:'brand',text:'Value Discovery'}),
+    h('div',{class:'grow'},h('label',{for:'aName',text:'Assessment name'}),h('input',{id:'aName',value:A.name,oninput:function(e){A.name=e.target.value;touch()}})),
+    h('div',{class:'grow'},h('label',{for:'aCust',text:'Customer name'}),h('input',{id:'aCust',value:A.customer,oninput:function(e){A.customer=e.target.value;touch();var s=document.getElementById('cusH');if(s)s.textContent=A.customer||'Customer not named'}})),
+    h('div',{class:'seg',role:'group','aria-label':'Discovery depth'},
+      h('button',{'aria-pressed':mode==='quick'?'true':'false',onclick:function(){setMode('quick')}},'Quick'),
+      h('button',{'aria-pressed':mode==='detailed'?'true':'false',onclick:function(){setMode('detailed')}},'Detailed')),
+    A.demo?h('span',{class:'pill demo',text:'DEMO DATA'}):null,
+    h('button',{onclick:function(){download(fname('assessment')+'.json','application/json',JSON.stringify(A,null,2))}},'Save to file'),
+    h('button',{onclick:openFile},'Files'),
+    h('button',{onclick:function(){view='home';render()}},'Home'));
+  var demoBar=A.demo?h('div',{class:'banner',text:'This assessment uses sample data. It is not real customer information and is labelled as such in every output.'}):null;
+  var nav=h('nav',{class:'steps','aria-label':'Assessment steps'},h('ol',null,SECS.map(function(s){var p=(s[0]==='out'||s[0]==='next')?null:progress(s[0]);return h('li',null,h('button',{'aria-current':step===s[0]?'step':null,onclick:function(){go(s[0])}},h('span',{text:s[1]}),p===null?null:h('span',{class:'tag',text:p+'%'})))})));
+  var main=h('main',{id:'main',tabindex:'-1'});
+  var sum=h('aside',{class:'sum','aria-label':'Value summary',id:'sum'});
+  root.appendChild(top);if(demoBar)root.appendChild(demoBar);
+  root.appendChild(h('div',{class:'layout'},nav,main,sum));
+  renderStep(main);renderSummary(sum);
+}
+function go(s){step=s;render();var m=document.getElementById('main');if(m)m.focus();window.scrollTo(0,0)}
+function setMode(m){mode=m;A.mode=m;touch();render();announce(m==='quick'?'Quick discovery':'Detailed discovery. All answers are kept.')}
+function refreshSummary(){compute();var s=document.getElementById('sum');if(s){s.textContent='';renderSummary(s)}var n=document.querySelectorAll('nav.steps .tag');SECS.filter(function(s){return s[0]!=='out'&&s[0]!=='next'}).forEach(function(s,i){if(n[i])n[i].textContent=progress(s[0])+'%'})}
+
+/* ================= home ================= */
+function renderHome(){
+  var w=h('div',{class:'home'},
+    h('h1',{text:'Value Discovery Assessment'}),
+    h('p',{class:'hint',text:'A guided conversation that turns what a customer tells you into an honest, auditable business case. Unknown is allowed and is never treated as zero.'}),
+    h('div',{class:'grid2'},
+      h('div',{class:'card'},h('h2',{text:'New customer assessment'}),h('p',{text:'Starts empty. Nothing is pre-filled.'}),h('button',{class:'primary',onclick:function(){A=newAssessment(false);mode='quick';step='why';view='assess';persist();render();document.getElementById('main').focus()}},'Start new assessment')),
+      h('div',{class:'card'},h('h2',{text:'Explore demo'}),h('p',{text:'Opens sample data in a separate, clearly labelled assessment. It never carries over into a customer assessment.'}),h('button',{onclick:function(){A=newAssessment(true);applySev();mode='quick';step='why';view='assess';render();document.getElementById('main').focus()}},'Explore demo'))),
+    h('div',{class:'card'},h('h2',{text:'Open a saved file'}),h('p',{class:'hint',text:'Work is not saved automatically. Use Save to file during an assessment, and open the file here later.'}),h('button',{onclick:importDialog},'Open JSON file')),
+    h('p',{class:'hint',text:'This tool is not an official JumpCloud product or endorsed by JumpCloud. No approved brand assets were used.'}));
+  return w}
+
+/* ================= step rendering ================= */
+function renderStep(main){
+  var s=SECS.filter(function(x){return x[0]===step})[0];
+  main.appendChild(h('div',{class:'card'},h('h1',{text:s[1].replace(/^\d\.\s*/,'')}),h('p',{class:'hint',text:s[2]}),h('div',{class:'progress',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':overall(),'aria-label':'Overall progress'},h('i',{style:'width:'+overall()+'%'})),h('span',{class:'hint',text:'Overall progress '+overall()+'% ('+(mode==='quick'?'Quick':'Detailed')+')'})));
+  if(step==='out')return renderOutputs(main);
+  if(step==='imp')return renderImprove(main);
+  if(step==='next')return renderNext(main);
+  var qs=Q.filter(function(q){return STEPQ[step].indexOf(q.s)>-1});
+  var vis=qs.filter(function(q){return (mode==='detailed'||q.q)&&relevant(q)}),less=qs.filter(function(q){return (mode==='detailed'||q.q)&&!relevant(q)});
+  function qcard(list,title){var c=h('div',{class:'card'},title?h('h3',{text:title}):null);list.forEach(function(q){c.appendChild(qEl(q))});return c}
+  if(step==='why'){main.appendChild(qcard(vis));main.appendChild(surveyCard())}
+  if(step==='env'){main.appendChild(qcard(vis.filter(function(q){return q.s==='env'}),'Who and what is in scope'));main.appendChild(ratesCard());main.appendChild(qcard(vis.filter(function(q){return q.s==='prob'}),'Where time goes today'));var rc=riskCard();if(rc)main.appendChild(rc)}
+  if(less.length){var d=h('details',{class:'card'},h('summary',{text:'Hidden because rated None or lower priority ('+less.length+')'}));less.forEach(function(q){d.appendChild(qEl(q))});main.appendChild(d)}
+  if(mode==='quick'&&qs.some(function(q){return !q.q}))main.appendChild(h('p',{class:'hint',text:'More questions are available in Detailed mode. Switching never loses an answer.'}));
+  main.appendChild(h('div',{class:'row'},stepButtons()))}
+function stepButtons(){var ids=SECS.map(function(s){return s[0]}),i=ids.indexOf(step);return [i>0?h('button',{onclick:function(){go(ids[i-1])}},'Back'):null,i<ids.length-1?h('button',{class:'primary',onclick:function(){go(ids[i+1])}},'Next'):null]}
+
+function qEl(q){
+  var a=A.ans[q.id]||(A.ans[q.id]={v:'',st:'known'});var idb='q_'+q.id,hid=idb+'_h',eid=idb+'_e';
+  var box=h('div',{class:'q'});
+  box.appendChild(h('label',{class:'l',for:idb,text:q.label}));
+  box.appendChild(h('div',{class:'hint',id:hid,text:q.hint}));
+  if(q.why)box.appendChild(h('div',{class:'why',text:'Why we ask: '+q.why}));
+  var row=h('div',{class:'row'});var errEl=h('div',{class:'err',id:eid,role:'alert'});
+  var disabled=a.st&&a.st!=='known';
+  var asm=(a.v===''||a.v===null||a.v===undefined)?asmFor(q.id):null;
+  if(q.t==='n'){var inp=h('input',{id:idb,type:'number',inputmode:'decimal',step:'any',min:0,class:asm!==null?'asm':'',value:(a.v===''||a.v===null||a.v===undefined)?(asm!==null?asm:''):a.v,'aria-describedby':hid+' '+eid,disabled:disabled,oninput:function(e){e.target.classList.remove('asm');onNum(q,e.target,errEl)}});row.appendChild(inp);if(q.unit)row.appendChild(h('span',{class:'hint',text:q.unit}))}
+  else if(q.t==='text'){row.appendChild(h('textarea',{id:idb,maxlength:2000,'aria-describedby':hid,disabled:disabled,oninput:function(e){a.v=e.target.value;touch();refreshSummary()}},''));row.lastChild.value=a.v||''}
+  else if(q.t==='choice'){var sel=h('select',{id:idb,'aria-describedby':hid,disabled:disabled,onchange:function(e){a.v=e.target.value;touch();refreshSummary()}},h('option',{value:'',text:'Choose...'}),q.opts.map(function(o){return h('option',{value:o,text:o})}));sel.value=a.v||'';row.appendChild(sel)}
+  else if(q.t==='multi'){var fs=h('fieldset',{id:idb,'aria-describedby':hid},h('legend',{class:'hint',text:'Select all that apply'}));q.opts.forEach(function(o){var val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;var cur=Array.isArray(a.v)?a.v:[];fs.appendChild(h('label',{style:'margin-right:14px;display:inline-flex;gap:6px;align-items:center'},h('input',{type:'checkbox',style:'min-height:auto',checked:cur.indexOf(val)>-1,disabled:disabled,onchange:function(e){var c=Array.isArray(a.v)?a.v.slice():[];var i=c.indexOf(val);if(e.target.checked&&i<0)c.push(val);if(!e.target.checked&&i>-1)c.splice(i,1);a.v=c;touch();refreshSummary()}}),lab))});row.appendChild(fs)}
+  if(asm!==null){row.appendChild(h('span',{class:'tag asmtag',text:ASMK[asmKind(q.id)]}));
+    row.appendChild(h('button',{class:'link',onclick:function(){confirmAsm(q.id)}},'This is their figure'))}
+  if(q.t!=='multi'||true){row.appendChild(h('label',{class:'hint'},'Status ',h('select',{'aria-label':'Status for '+q.label,onchange:function(e){a.st=e.target.value;if(a.st!=='known'){}touch();render()}},[['known','Provided'],['unknown','Unknown'],['na','Not applicable'],['later','Confirm later']].map(function(o){var op=h('option',{value:o[0],text:o[1]});if((a.st||'known')===o[0])op.selected=true;return op}))))}
+  box.appendChild(row);box.appendChild(errEl);
+  if(mode==='detailed'&&q.t==='n'){}
+  return box}
+function onNum(q,input,errEl){
+  var a=A.ans[q.id],raw=input.value.trim();errEl.textContent='';input.removeAttribute('aria-invalid');
+  if(raw===''){a.v='';touch();refreshSummary();return}
+  var n=Number(raw);var msg='';
+  if(!isFinite(n))msg='Enter a number.';else if(n<0)msg='This cannot be negative.';else if(q.pct&&n>100)msg='Enter a percentage between 0 and 100.';
+  else if(q.id==='ssoApps'&&known(V('apps'))&&n>V('apps'))msg='Applications behind SSO cannot exceed unique applications ('+V('apps')+').';
+  else if(q.id==='users'&&known(V('emp'))&&n>V('emp')+V('contr'))msg='Users in scope exceeds employees. Check, or add contractors.';
+  if(msg){errEl.textContent=msg;input.setAttribute('aria-invalid','true');return}
+  a.v=n;a.st='known';var ev=A.evid[q.id]||(A.evid[q.id]={});if(!ev.src)ev.src='estimate';touch();refreshSummary()}
+
+
+var RISK=[['mfa','Accounts without multi-factor authentication'],['unm','Devices not managed'],['patch','Devices behind on critical patches']];
+function riskRows(){return RISK.map(function(r){var x=A.risk&&A.risk[r[0]]||{};var b=x.b===''||x.b===undefined?null:Number(x.b),t=x.t===''||x.t===undefined?null:Number(x.t);var d=(b===null||t===null)?null:b-t;return {id:r[0],label:r[1],b:b,t:t,d:d,text:d===null?'Baseline or target not set':d>0?'Improves by '+Math.round(d*10)/10+' points':d<0?'Gets worse by '+Math.round(-d*10)/10+' points':'No change'}})}
+var RISKCH={mfa:['mfa'],unm:['dev'],patch:['dev']};
+function riskRowsShown(){return RISK.filter(function(r){
+  var x=(A.risk&&A.risk[r[0]])||{};
+  if(x.b!==''&&x.b!==undefined)return true;
+  if(x.t!==''&&x.t!==undefined)return true;
+  var ch=RISKCH[r[0]]||[];
+  return ch.some(function(k){return A.sev[k]>0})})}
+function riskCard(){
+  var shown=riskRowsShown();
+  if(!shown.length)return null;
+  var c=h('div',{class:'card scroll'},h('h3',{text:'Risk exposure (share of the population, percent)'}),h('p',{class:'hint',text:'Shown only for the areas you rated. Baseline is today; target is the planned state. Targets stay targets until measured. A target worse than today is shown as worse, never as zero.'}));
+  var t=h('table',null,h('thead',null,h('tr',null,['Measure','Baseline %','Target %','Change'].map(function(x){return h('th',{text:x})}))));var tb=h('tbody');
+  shown.forEach(function(r){var x=A.risk[r[0]];var out=h('td',{'aria-live':'polite'});function upd(){var rr=riskRows().filter(function(y){return y.id===r[0]})[0];out.textContent=rr.text}
+    function f(k){var id='risk_'+r[0]+k;var e=h('div',{class:'err',role:'alert'});var inp=h('input',{id:id,type:'number',min:0,max:100,step:'any','aria-label':r[1]+(k==='b'?' baseline':' target'),value:x[k],oninput:function(ev){var v=ev.target.value;if(v===''){x[k]='';ev.target.removeAttribute('aria-invalid');e.textContent='';upd();touch();return}var n=Number(v);if(!isFinite(n)||n<0||n>100){ev.target.setAttribute('aria-invalid','true');e.textContent='Enter a percentage between 0 and 100.';return}ev.target.removeAttribute('aria-invalid');e.textContent='';x[k]=n;upd();touch()}});return h('td',null,inp,e)}
+    upd();tb.appendChild(h('tr',null,h('td',{text:r[1]}),f('b'),f('t'),out))});
+  t.appendChild(tb);c.appendChild(t);return c}
+
+function applySev(){BEN.forEach(function(b){var rel=CH.filter(function(c){return c[2].indexOf(b[0])>-1});var rated=rel.filter(function(c){return A.sev[c[0]]!==undefined});if(!rated.length)return;perBen(b[0]).na=!rated.some(function(c){return A.sev[c[0]]>0})})}
+function topCh(){return CH.filter(function(c){return A.sev[c[0]]>0}).sort(function(a,b){return A.sev[b[0]]-A.sev[a[0]]}).map(function(c){return {label:c[1],lv:A.sev[c[0]]}})}
+function surveyCard(){
+  var c=h('div',{class:'card'},h('h3',{text:'Your current challenges'}),h('p',{class:'hint',text:'Rate how much each one affects you today. None hides the related questions. Ratings decide what we discuss first and never change a dollar figure.'}));
+  c.appendChild(h('div',{class:'srow shead','aria-hidden':'true'},h('span'),LV.map(function(l){return h('span',{class:'lvh',text:l})})));
+  CH.forEach(function(ch){var gid='ch_'+ch[0];var row=h('div',{class:'srow',role:'radiogroup','aria-labelledby':gid},h('span',{id:gid,text:ch[1]}));
+    LV.forEach(function(l,i){row.appendChild(h('label',{class:'lv'},h('input',{type:'radio',name:gid,value:i,checked:A.sev[ch[0]]===i,'aria-label':ch[1]+': '+l,onchange:function(){A.sev[ch[0]]=i;applySev();refreshSummary()}}),h('span',{class:'lvt',text:l})))});c.appendChild(row)});
+  c.appendChild(h('button',{class:'link',onclick:function(){A.sev={};BEN.forEach(function(b){perBen(b[0]).na=false});render()}},'Clear all ratings'));return c}
+function ratesCard(){
+  var c=h('div',{class:'card'},h('h3',{text:'Hourly cost from official statistics'}),h('p',{class:'hint',text:'One click fills the help desk and employee hourly rates from published government statistics. These are base pay figures. Edit them if the customer has its own payroll data.'}));
+  var sel=h('select',{id:'rateCountry','aria-label':'Country for official wage figures'},Object.keys(RATES).map(function(k){return h('option',{value:k,text:RATES[k].name})}));
+  var msg=h('p',{class:'hint',id:'rateMsg',role:'status'}),link=h('a',{href:'#',target:'_blank',rel:'noopener',text:'Open source'});
+  var oc=h('input',{type:'checkbox',id:'onCost',style:'min-height:auto'});var ocl=h('label',{for:'onCost'},' Add employer benefit costs on top of base pay');
+  function show(){var r=RATES[sel.value];msg.textContent=r.missing?r.missing:r.name+': help desk '+r.cur+' '+r.help+' per hour, employee '+r.cur+' '+r.emp+' per hour ('+r.period+'). '+r.src+'.';link.href=r.url;oc.disabled=!r.onCost;ocl.style.display=r.onCost?'':'none';oc.style.display=r.onCost?'':'none'}
+  sel.onchange=show;
+  var btn=h('button',{class:'primary',onclick:function(){var r=RATES[sel.value];if(r.missing){announce(r.missing);return}
+    if(A.currency!==r.cur)changeCur(r.cur);
+    var f=(oc.checked&&r.onCost)?r.onCost:1;var round=function(v){return Math.round(v*100)/100};
+    [['rateA',r.help],['rateB',r.emp]].forEach(function(p){A.ans[p[0]]={v:round(p[1]*f),st:'known'};A.evid[p[0]]={src:'benchmark',owner:r.name+' official statistics',period:r.period,confirmed:today()}});
+    A.rateSrc=r.src+' ('+r.period+')'+(f!==1?'. Employer benefits added: '+r.onCostSrc:'. Base pay only');render();announce('Hourly rates filled from official statistics')}},'Use official base figures');
+  c.appendChild(h('div',{class:'row'},h('label',null,'Country ',sel),btn,link));c.appendChild(h('div',{class:'row'},oc,ocl));c.appendChild(msg);
+  if(A.rateSrc)c.appendChild(h('p',{class:'hint',text:'Applied: '+A.rateSrc}));
+  show();return c}
+
+/* evidence step */
+function evidenceCards(main){
+  var nq=numericQs().filter(function(q){return V(q.id)!==null});
+  var c=coverage();
+  main.appendChild(h('div',{class:'card'},h('h3',{text:'Evidence coverage'}),
+    c.entered?h('div',{class:'kpi'},kpi('Figures entered',c.entered),kpi('Customer measured',c.measured),kpi('Customer estimate',c.estimate),kpi('Benchmark',c.benchmark),kpi('Illustrative',c.illustr),kpi('Source not stated',c.unstated)):h('div',{class:'empty',text:'No numeric answers yet. Add figures in Environment and Problems, then record where each came from here.'})));
+  if(!nq.length)return;
+  var card=h('div',{class:'card scroll'},h('h3',{text:'Source of each figure'}));
+  var t=h('table',null,h('thead',null,h('tr',null,['Figure','Value','Source type','Owner','Measurement period','Last confirmed'].map(function(x){return h('th',{text:x})}))));
+  var tb=h('tbody');nq.forEach(function(q){var e=A.evid[q.id]||(A.evid[q.id]={});
+    tb.appendChild(h('tr',null,h('td',{text:q.label}),h('td',{text:String(V(q.id))+(q.unit?' '+q.unit:'')}),
+      h('td',null,h('select',{'aria-label':'Source type for '+q.label,onchange:function(ev){e.src=ev.target.value;touch();refreshSummary()}},SRC.map(function(o){var op=h('option',{value:o[0],text:o[1]});if((e.src||'')===o[0])op.selected=true;return op}))),
+      h('td',null,h('input',{'aria-label':'Owner for '+q.label,value:e.owner||'',maxlength:80,oninput:function(ev){e.owner=ev.target.value;touch()}})),
+      h('td',null,h('input',{'aria-label':'Measurement period for '+q.label,value:e.period||'',placeholder:'e.g. last 12 months',maxlength:80,oninput:function(ev){e.period=ev.target.value;touch()}})),
+      h('td',null,h('input',{type:'date','aria-label':'Last confirmed for '+q.label,value:e.confirmed||'',onchange:function(ev){e.confirmed=ev.target.value;touch()}}))))});
+  t.appendChild(tb);card.appendChild(t);main.appendChild(card);
+  main.appendChild(h('div',{class:'card'},h('h3',{text:'Denominators'}),h('p',{text:'SSO coverage: '+(V('apps')&&V('ssoApps')!==null?Math.round(V('ssoApps')/V('apps')*100)+'% of '+V('apps')+' unique applications':'needs unique applications and applications behind SSO')+'. Users in scope: '+(V('users')!==null?V('users'):'unknown')+' of '+(V('emp')!==null?V('emp'):'unknown')+' employees.'})));
+}
+function kpi(l,v){return h('div',null,h('b',{text:String(v)}),h('span',{text:l}))}
+
+/* improve step */
+function renderImprove(main){
+  var qs=Q.filter(function(q){return q.s==='imp'&&(mode==='detailed'||q.q)});
+  var card=h('div',{class:'card'},h('h3',{text:'Assumptions'}),h('p',{class:'hint',text:'Targets are assumptions until measured. They bound benefits at the eligible baseline and are never multiplied by how severe a problem feels.'}));
+  qs.forEach(function(q){card.appendChild(qEl(q))});main.appendChild(card);
+  var bc=h('div',{class:'card scroll'},h('h3',{text:'How each benefit is treated'}));
+  var t=h('table',null,h('thead',null,h('tr',null,['Benefit','Eligible share %','Treatment','Validation','Not applicable'].map(function(x){return h('th',{text:x})}))));var tb=h('tbody');
+  BEN.forEach(function(b){var pb=perBen(b[0]);tb.appendChild(h('tr',null,h('td',{text:b[1]}),
+    h('td',null,h('input',{type:'number',min:0,max:100,'aria-label':'Eligible share for '+b[1],value:pb.elig,oninput:function(e){var n=Number(e.target.value);if(e.target.value===''||n<0||n>100){e.target.setAttribute('aria-invalid','true');return}e.target.removeAttribute('aria-invalid');pb.elig=n;touch();refreshSummary()}})),
+    h('td',null,h('select',{'aria-label':'Treatment for '+b[1],onchange:function(e){pb.cls=e.target.value;touch();refreshSummary()}},CLS.map(function(o){var op=h('option',{value:o[0],text:o[1]});if(pb.cls===o[0])op.selected=true;return op}))),
+    h('td',null,h('select',{'aria-label':'Validation for '+b[1],onchange:function(e){pb.status=e.target.value;touch();refreshSummary()}},VSTAT.map(function(o){var op=h('option',{value:o[0],text:o[1]});if(pb.status===o[0])op.selected=true;return op}))),
+    h('td',null,h('input',{type:'checkbox',style:'min-height:auto','aria-label':'Not applicable: '+b[1],checked:pb.na,onchange:function(e){pb.na=e.target.checked;touch();refreshSummary()}}))))});
+  t.appendChild(tb);bc.appendChild(t);bc.appendChild(h('p',{class:'hint',text:'Staff time is capacity, not cash, unless you choose "Cash saving (documented)" and can say how it becomes cash (for example avoided contractor spend). Resets and lockouts share one allocation, and onboarding and device administration share another, so the same effort is not counted twice.'}));main.appendChild(bc);
+  main.appendChild(contractsCard());costCard(main);main.appendChild(assumptionsCard());main.appendChild(capsCard());main.appendChild(h('div',{class:'row'},stepButtons()))}
+function contractsCard(){
+  var card=h('div',{class:'card'},h('h3',{text:'Contracts that could be reduced or retired'}),h('p',{class:'hint',text:'Savings start only when the replacement is ready and the spend can actually be removed, on the first contractually permitted date. Selecting a product does not by itself make a contract replaceable.'}));
+  if(!A.contracts.length)card.appendChild(h('div',{class:'empty',text:'No contracts added. Add each contract the customer might retire, reduce or keep.'}));
+  A.contracts.forEach(function(c,i){
+    function f(label,key,type,hint){var id='c'+i+key;var inp=h('input',{id:id,type:type||'number',min:type?null:0,maxlength:type?120:null,value:c[key]===null||c[key]===undefined?'':c[key],oninput:function(e){var v=e.target.value;if(!type||type==='number'){if(v===''){c[key]=null;e.target.removeAttribute('aria-invalid')}else{var n=Number(v);if(!isFinite(n)||n<0||(key==='eligiblePct'&&n>100)){e.target.setAttribute('aria-invalid','true');return}e.target.removeAttribute('aria-invalid');c[key]=n}}else c[key]=v;touch();refreshSummary()}});return h('div',null,h('label',{for:id,text:label}),h('br'),inp,hint?h('div',{class:'hint',text:hint}):null)}
+    card.appendChild(h('fieldset',{class:'card'},h('legend',{text:c.name||'Contract '+(i+1)}),h('div',{class:'grid2'},
+      f('Contract or tool name','name','text'),f('Annual amount ('+A.currency+')','annual',null,'Leave blank if unknown'),f('Removable share %','eligiblePct',null,'For bundles, only the genuinely reducible part'),
+      f('Replacement ready at end of month','readyMonth',null,'0 means ready at the start; blank means unknown'),f('Current term ends after month','endMonth',null,'Blank means unknown'),f('Renewal term (months)','termMonths',null,'Default 12'),f('Notice period (months)','noticeMonths'),f('Early termination cost ('+A.currency+')','terminationFee'),f('Dependencies and notes','deps','text')),
+      h('div',{class:'row'},h('label',null,h('input',{type:'checkbox',style:'min-height:auto',checked:c.retain,onchange:function(e){c.retain=e.target.checked;touch();refreshSummary()}}),' Retain existing capability (no saving)'),
+        h('button',{class:'danger',onclick:function(){A.contracts.splice(i,1);touch();render()}},'Remove contract'))));
+  });
+  card.appendChild(h('button',{onclick:function(){A.contracts.push({id:uid(),name:'',annual:null,eligiblePct:null,readyMonth:null,endMonth:null,termMonths:12,noticeMonths:0,terminationFee:null,retain:false,status:'unvalidated',deps:''});touch();render()}},'Add contract'));
+  return card}
+function capsCard(){
+  var card=h('div',{class:'card scroll'},h('h3',{text:'Needs, capabilities and validation'}),h('p',{class:'hint',text:'No outcome is presented as available until validated. Sensitive items default to "Requires SE validation". Product documentation was not retrieved in this build, so nothing here is marked Validated automatically.'}));
+  var t=h('table',null,h('thead',null,h('tr',null,['Customer need','Capability','Prerequisites','Evidence needed','Validation required','Expected outcome','Status'].map(function(x){return h('th',{text:x})}))));var tb=h('tbody');
+  CAPS.forEach(function(c){var cur=A.capStatus[c[0]]||c[5];tb.appendChild(h('tr',null,h('td',{text:c[1]}),h('td',{text:c[2]}),h('td',{text:c[3]}),h('td',{text:c[4]}),h('td',{text:c[6]}),h('td',{text:c[7]}),h('td',null,h('select',{'aria-label':'Status for '+c[1],onchange:function(e){A.capStatus[c[0]]=e.target.value;touch();refreshSummary()}},CAPSTAT.map(function(o){var op=h('option',{value:o,text:o});if(cur===o)op.selected=true;return op})))))});
+  t.appendChild(tb);card.appendChild(t);return card}
+
+/* next steps */
+function costCard(main){
+  var cost=h('div',{class:'card'},h('h3',{text:'Cost of change'}),h('p',{class:'hint',text:'A blank cost is unknown, not zero. ROI is withheld while any entered cost line is unknown.'}));
+  var cur=h('div',{class:'row'},h('label',null,'Currency ',h('select',{id:'curSel',onchange:function(e){changeCur(e.target.value)}},Object.keys(CUR).map(function(k){var op=h('option',{value:k,text:k});if(A.currency===k)op.selected=true;return op}))),h('label',null,'Units per 1 USD ',h('input',{type:'number',id:'fxIn',min:0.0001,step:'any',value:A.fx,oninput:function(e){var n=Number(e.target.value);if(n>0){A.fx=n;touch();refreshSummary()}}})),h('label',null,'Period (months) ',h('input',{type:'number',id:'horIn',min:1,max:120,value:A.horizon,oninput:function(e){var n=Number(e.target.value);if(n>=1&&n<=120&&Math.floor(n)===n){A.horizon=n;e.target.removeAttribute('aria-invalid');touch();refreshSummary()}else e.target.setAttribute('aria-invalid','true')}})));
+  cost.appendChild(cur);cost.appendChild(h('p',{class:'hint',text:'Changing currency converts every stored amount at the rate shown and records the change. The rate is saved with the assessment.'}));
+  COSTQ.forEach(function(c){var a=A.ans[c.id]||(A.ans[c.id]={v:'',st:'known'});var idb='k_'+c.id;var errEl=h('div',{class:'err',role:'alert'});
+    if(mode!=='detailed'&&c.q===0&&a.v==='')return;
+    var casm=a.v===''?asmFor(c.id):null;
+    cost.appendChild(h('div',{class:'q'},h('label',{class:'l',for:idb,text:c.label}),h('div',{class:'hint',text:c.hint}),h('input',{id:idb,type:'number',min:0,step:'any',class:casm!==null?'asm':'',value:a.v===''?(casm!==null?casm:''):a.v,oninput:function(e){var r=e.target.value;if(r===''){a.v='';touch();refreshSummary();return}var n=Number(r);if(!isFinite(n)||n<0){errEl.textContent='Enter zero or a positive number.';e.target.setAttribute('aria-invalid','true');return}errEl.textContent='';e.target.removeAttribute('aria-invalid');a.v=n;a.st='known';e.target.classList.remove('asm');touch();refreshSummary()}}),casm!==null?h('span',{class:'tag asmtag',text:ASMK[asmKind(c.id)]}):null,errEl))});
+  main.appendChild(cost)}
+function renderNext(main){
+  if(mode==='detailed')evidenceCards(main);
+  else main.appendChild(h('p',{class:'hint',text:'Switch to Detailed to record the source, owner and review date of every figure.'}));
+  var sc=h('div',{class:'card scroll'},h('h3',{text:'Success criteria'}));
+  if(!A.success.length)sc.appendChild(h('div',{class:'empty',text:'No success criteria yet. Add a measure the customer will use to judge the result.'}));
+  else{var t=h('table',null,h('thead',null,h('tr',null,['Measure','Baseline','Target','Method','Owner','Validation','Review date',''].map(function(x){return h('th',{text:x})}))));var tb=h('tbody');A.success.forEach(function(s,i){function c(k,tp){return h('td',null,h('input',{type:tp||'text','aria-label':k+' '+(i+1),maxlength:200,value:s[k]||'',oninput:function(e){s[k]=e.target.value;touch()}}))}tb.appendChild(h('tr',null,c('measure'),c('baseline'),c('target'),c('method'),c('owner'),c('validation'),c('review','date'),h('td',null,h('button',{class:'danger','aria-label':'Remove measure '+(i+1),onclick:function(){A.success.splice(i,1);touch();render()}},'Remove'))))});t.appendChild(tb);sc.appendChild(t)}
+  sc.appendChild(h('button',{onclick:function(){A.success.push({});touch();render()}},'Add success criterion'));main.appendChild(sc);
+  main.appendChild(actionsCard());main.appendChild(h('div',{class:'row'},stepButtons()))}
+function changeCur(code){if(code===A.currency)return;var rates={USD:1,INR:85,SGD:1.3,AUD:1.5,GBP:0.8,EUR:0.92};var m=E.changeCurrency(buildSaveModel(),code,rates[code]);applyConverted(m);touch();render();announce('Currency changed to '+code+'. Amounts converted at '+rates[code]+' per USD. Edit the rate if needed.')}
+var MONEYQ=['rateA','rateB','subPU','impl','migr','parC'];
+function buildSaveModel(){return {currency:A.currency,fx:A.fx,benefits:MONEYQ.map(function(id){return {rateA:V(id)}}),contracts:A.contracts,costs:[]}}
+function applyConverted(m){var old=A.fx;A.currency=m.currency;A.fx=m.fx;MONEYQ.forEach(function(id){var a=A.ans[id];if(a&&typeof a.v==='number')a.v=E.changeCurrency({currency:'X',fx:old,benefits:[],contracts:[],costs:[{amount:a.v}]},m.currency,m.fx).costs[0].amount});A.contracts=m.contracts;A.fxNote='Converted from '+(m.currencyHistory[0].from)+' at '+old+' to '+m.fx+' per USD on '+today()}
+function actionsCard(){
+  var c=h('div',{class:'card scroll'},h('h3',{text:'Mutual action plan'}),h('p',{class:'hint',text:'Leave owner or date blank when unknown. Blanks print as blanks.'}));
+  if(!A.actions.length)c.appendChild(h('div',{class:'empty',text:'No actions yet.'}));
+  else{var t=h('table',null,h('thead',null,h('tr',null,['Action','Owner','Due date','Success measure','Status',''].map(function(x){return h('th',{text:x})}))));var tb=h('tbody');A.actions.forEach(function(a,i){function inp(k,tp){return h('td',null,h('input',{type:tp||'text','aria-label':k+' of action '+(i+1),maxlength:300,value:a[k]||'',oninput:function(e){a[k]=e.target.value;touch()}}))}
+    tb.appendChild(h('tr',null,inp('action'),inp('owner'),inp('due','date'),inp('measure'),h('td',null,h('select',{'aria-label':'Status of action '+(i+1),onchange:function(e){a.status=e.target.value;touch()}},['Not started','In progress','Done','Blocked'].map(function(o){var op=h('option',{value:o,text:o});if((a.status||'Not started')===o)op.selected=true;return op}))),h('td',null,h('button',{class:'danger','aria-label':'Remove action '+(i+1),onclick:function(){A.actions.splice(i,1);touch();render()}},'Remove'))))});t.appendChild(tb);c.appendChild(t)}
+  c.appendChild(h('button',{onclick:function(){A.actions.push({status:'Not started'});touch();render()}},'Add action'));return c}
+
+/* ================= summary panel ================= */
+function renderSummary(s){
+  var r=RES,cur=A.currency;var tr=trust();
+  s.appendChild(h('div',{class:'card'},h('h2',{id:'cusH',text:A.customer||'Customer not named'}),
+    h('div',{class:'row'},h('span',{class:'pill '+tr.c,text:tr.t}),A.demo?h('span',{class:'pill demo',text:'DEMO'}):null),
+    h('div',{class:'row',style:'margin:8px 0'},h('label',{class:'hint'},'Scenario ',h('select',{id:'scenSel',onchange:function(e){A.scenario=e.target.value;touch();refreshSummary();announce('Scenario '+e.target.value)}},Object.keys(E.SCENARIOS).map(function(k){var op=h('option',{value:k,text:E.SCENARIOS[k].label});if(A.scenario===k)op.selected=true;return op})))),
+    r.valid?null:h('div',{class:'err',role:'alert',text:r.errors[0].msg}),
+    h('div',{class:'kpi'},kpi(money(r.totals.cash,cur,true),'Cash savings, '+A.horizon+' mo'),kpi(hrs(r.totals.capacityHours),'Capacity released'),kpi(money(r.totals.capacity,cur,true),'Capacity, monetary equivalent (not cash)'),kpi(known(r.netCash)?money(r.netCash,cur,true):'n/a','Net cash benefit'),
+      kpi(r.roiCash===null?'Withheld':pc(r.roiCash),'Cash ROI'),kpi(r.paybackMonthCash===null?'Not reached':mlabel(r.paybackMonthCash),'Cash payback')),
+    r.roiNote?h('p',{class:'hint',text:r.roiNote}):null,r.paybackNote?h('p',{class:'hint',text:r.paybackNote}):null,
+    r.unknownCosts.length?h('p',{class:'hint',text:'Unknown costs: '+r.unknownCosts.join(', ')+'.'}):null,
+    r.excluded.length?h('details',null,h('summary',{text:r.excluded.length+' item(s) not yet counted'}),h('ul',null,r.excluded.map(function(x){return h('li',{text:x.name+': '+x.reason})}))):h('p',{class:'hint',text:'All benefit lines are included.'})));
+  var any=r.totals.cash+r.totals.capacity+r.totals.avoidance>0;
+  if(!any)s.appendChild(h('div',{class:'empty',text:'No quantified value yet. The summary still works: add the why-now story, scope and priorities, and record what is unknown. Financial figures appear as you enter them.'}));
+  var tw=h('div',{class:'card'},h('h3',{text:'Priorities and unknowns'}),h('p',{text:'Why now: '+((A.ans.whyNow||{}).v||'not stated')}),topCh().length?h('p',{text:'Top challenges: '+topCh().slice(0,3).map(function(x){return x.label+' ('+LV[x.lv]+')'}).join('; ')}):null,h('p',{text:'Top outcomes: '+(((A.ans.prio||{}).v||[]).map(function(k){return (PRI.filter(function(p){return p[0]===k})[0]||[0,k])[1]}).join(', ')||'not chosen')}));
+  s.appendChild(tw)}
+
+/* ================= outputs ================= */
+function renderOutputs(main){
+  var tabs=[['exec','Executive summary'],['case','Business case'],['sales','Sales follow-up (internal)'],['se','SE and PS handoff (internal)'],['plan','Action plan'],['deck','Customer deck']];
+  var tl=h('div',{class:'tabs',role:'tablist','aria-label':'Output documents'},tabs.map(function(t){return h('button',{role:'tab','aria-selected':tab===t[0]?'true':'false',onclick:function(){tab=t[0];render()}},t[1])}));
+  main.appendChild(tl);
+  var d=docFor(tab);
+  var bar=h('div',{class:'row',style:'margin-bottom:10px'},
+    h('button',{onclick:function(){copyText(docText(tab))}},'Copy text'),
+    h('button',{onclick:function(){download(fname(tab)+'.html','text/html',fullHTML(tab))}},'Download HTML'),
+    h('button',{onclick:function(){download(fname(tab)+'.txt','text/plain',docText(tab))}},'Download text'),
+    tab==='deck'?h('button',{class:'primary',onclick:function(){compute();downloadBytes(fname('deck')+'.pdf',deckPDF(),'application/pdf')}},'Download PDF'):null,
+    h('button',{onclick:printDoc},tab==='deck'?'Print':'Print or save as PDF'),
+    h('button',{onclick:function(){download(fname('assessment')+'.json','application/json',JSON.stringify(A,null,2))}},'Export JSON'));
+  main.appendChild(bar);
+  if(tab==='deck'){var dm=deckModel();main.appendChild(h('p',{class:'hint',text:'Download PDF produces the slides directly, with no browser header or footer. Slides with no data are left out: this deck has '+(dm.slides.length+1)+' pages.'}));
+    if(dm.slides.length<4)main.appendChild(h('div',{class:'banner',text:'Only '+(dm.slides.length+1)+' pages are populated. Complete the earlier steps to fill out the deck.'}));
+    main.appendChild(logoCard())}
+  if(tab==='sales'||tab==='se'){main.appendChild(h('div',{class:'banner',text:'Internal document. Not for the customer. Drafts only: nothing is sent and no CRM record is changed.'}));
+    main.appendChild(h('div',{class:'card'},h('label',{for:'sn',class:'l',text:'Internal sales notes (never included in customer outputs)'}),h('textarea',{id:'sn',maxlength:4000,oninput:function(e){A.salesNotes=e.target.value;touch()}},'')));document.getElementById('sn')||0;var tn=main.querySelector('#sn');if(tn)tn.value=A.salesNotes||''}
+  var card=h('div',{class:'card doc',id:'docView'});card.appendChild(d);main.appendChild(card);
+  document.getElementById('printArea').textContent='';document.getElementById('printArea').appendChild(h('div',{class:'doc'},docFor(tab)))}
+function fname(t){return (A.customer||'assessment').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()+'-'+t+(A.demo?'-DEMO':'')}
+function demoLine(){return A.demo?h('p',{class:'demolabel',style:'background:#fff4d6;color:#8a5a00;padding:8px;border:1px solid #e6c46a',text:'DEMO DATA: sample values, not real customer information.'}):null}
+function table(head,rows,rightFrom){var t=h('table',null,h('thead',null,h('tr',null,head.map(function(x,i){return h('th',{class:i>=rightFrom?'r':'',text:x})}))));var tb=h('tbody');rows.forEach(function(r){tb.appendChild(h('tr',null,r.map(function(x,i){return h('td',{class:i>=rightFrom?'r':'',text:String(x)})})))});t.appendChild(tb);return h('div',{class:'scroll'},t)}
+function benefitRows(){var r=RES,cur=A.currency;return r.items.filter(function(i){return i.included}).map(function(i){var cls=i.cls==='cash'?'Cash':i.cls==='avoidance'?'Cost avoidance':'Capacity';var stat=(i.status==='confirmed'?'Customer confirmed':i.status==='estimated'?'Estimated':'Unvalidated');return [i.name,cls,stat,i.cls==='capacity'?hrs(i.hoursFull):'-',money(i.annualFull,cur)]})}
+function chartSVG(){var r=RES,cur=A.currency;var ys=r.perYear;if(!ys.length)return h('div');var max=1;ys.forEach(function(y){max=Math.max(max,y.cash+y.capacity+y.avoidance)});var W=560,H=220,pl=60,pb=28,bw=Math.min(90,(W-pl)/ys.length-20);var ns='http://www.w3.org/2000/svg';var svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Stacked bars of cash savings, capacity released and cost avoidance by year. The table below gives the same numbers.');svg.style.width='100%';svg.style.maxWidth='640px';
+  function el(n,a){var e=document.createElementNS(ns,n);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k])});return e}
+  svg.appendChild(el('line',{x1:pl,y1:H-pb,x2:W-8,y2:H-pb,stroke:'#9aa5b5'}));
+  var t=el('text',{x:4,y:14,'font-size':11,fill:'#4a5568'});t.textContent=money(max,cur,true);svg.appendChild(t);
+  ys.forEach(function(y,i){var x=pl+20+i*((W-pl-20)/ys.length);var base=H-pb;[['cash',y.cash,'#0f7c85'],['capacity',y.capacity,'#304f9c'],['avoidance',y.avoidance,'#b4690e']].forEach(function(s){var hh=(s[1]/max)*(H-pb-24);if(hh>0){svg.appendChild(el('rect',{x:x,y:base-hh-1,width:bw,height:Math.max(0,hh-2),fill:s[2],rx:3}));base-=hh}});var lb=el('text',{x:x+bw/2,y:H-8,'font-size':12,'text-anchor':'middle',fill:'#14213d'});lb.textContent='Year '+y.year;svg.appendChild(lb)});
+  var wrap=h('div',null,svg,h('div',{class:'legend'},h('span',null,h('i',{style:'background:#0f7c85'}),'Cash savings'),h('span',null,h('i',{style:'background:#304f9c'}),'Capacity (monetary equivalent)'),h('span',null,h('i',{style:'background:#b4690e'}),'Cost avoidance')));return wrap}
+function docFor(t){
+  compute();if(t==='deck')return deckDoc();var r=RES,cur=A.currency,w=h('div');
+  var dl=demoLine();if(dl)w.appendChild(dl);
+  var title={exec:'Executive summary',case:'Business case',sales:'Sales follow-up draft',se:'SE and PS handoff',plan:'Mutual action plan'}[t];
+  w.appendChild(h('h2',{text:title+': '+(A.customer||'Customer not named')}));
+  w.appendChild(h('p',{class:'hint',text:'Assessment: '+A.name+'. Generated '+today()+'. Scenario: '+E.SCENARIOS[A.scenario].label+'. Currency: '+cur+(A.fx&&cur!=='USD'?' (rate '+A.fx+' per USD)':'')+'. Evidence status: '+trust().t+'.'}));
+  var unk=r.excluded.map(function(x){return x.name+' ('+x.reason+')'});
+  if(t==='exec'){
+    w.appendChild(h('h3',{text:'Why now'}));w.appendChild(h('p',{text:((A.ans.whyNow||{}).v||'Not yet stated')+((A.ans.whyNote||{}).v?'. In the customer\'s words: '+A.ans.whyNote.v:'')}));
+    w.appendChild(h('h3',{text:'What we heard matters most'}));w.appendChild(h('p',{text:(((A.ans.prio||{}).v||[]).map(function(k){return (PRI.filter(function(p){return p[0]===k})[0]||[0,k])[1]}).join(', '))||'Priorities not yet chosen.'}));
+    var tc=topCh();if(tc.length){w.appendChild(h('h3',{text:'Your top challenges'}));w.appendChild(table(['Challenge','How much it affects you'],tc.map(function(x){return [x.label,LV[x.lv]]}),9))}
+    if(((A.ans.painNote||{}).v))w.appendChild(h('p',{text:'Problem that hurts most: '+A.ans.painNote.v}));
+    w.appendChild(h('h3',{text:'Value, shown by type'}));
+    w.appendChild(h('ul',null,h('li',{text:'Cash savings over '+A.horizon+' months: '+money(r.totals.cash,cur)}),h('li',{text:'Capacity released: '+hrs(r.totals.capacityHours)+' (monetary equivalent '+money(r.totals.capacity,cur)+', not cash)'}),h('li',{text:'Net cash benefit after investment: '+money(r.netCash,cur)}),h('li',{text:'Cash ROI: '+(r.roiCash===null?'not calculated ('+r.roiNote+')':pc(r.roiCash))}),h('li',{text:'Cash payback: '+(r.paybackMonthCash===null?r.paybackNote||'not reached':mlabel(r.paybackMonthCash))})));
+    var rr=riskRows().filter(function(x){return x.b!==null||x.t!==null});if(rr.length){w.appendChild(h('h3',{text:'Security and operational outcomes (not valued in money)'}));w.appendChild(table(['Measure','Baseline %','Target %','Change'],rr.map(function(x){return [x.label,x.b===null?'Unknown':x.b,x.t===null?'Not set':x.t,x.text]}),1))}
+    w.appendChild(h('h3',{text:'Not yet quantified'}));w.appendChild(unk.length?h('ul',null,unk.map(function(x){return h('li',{text:x})})):h('p',{text:'Every benefit line is included.'}));
+    w.appendChild(h('p',{class:'hint',text:'Figures labelled illustrative or unvalidated are assumptions to be confirmed with the customer. Product fit for each need is subject to validation.'}))}
+  if(t==='case'){
+    w.appendChild(h('h3',{text:'Annual view'}));w.appendChild(chartSVG());
+    w.appendChild(table(['Year','Cash savings','Capacity (hours)','Capacity (equivalent)','Cost avoidance'],r.perYear.map(function(y){return ['Year '+y.year,money(y.cash,cur),hrs(y.hours),money(y.capacity,cur),money(y.avoidance,cur)]}),1));
+    w.appendChild(h('p',{text:'Year 1 realised cash: '+money(r.year1Realized,cur)+'. Full-realisation annual cash: '+money(r.fullRealizationAnnual.cash,cur)+'. Full-realisation annual capacity: '+hrs(r.fullRealizationAnnual.hours)+' ('+money(r.fullRealizationAnnual.capacity,cur)+' equivalent).'}));
+    w.appendChild(h('h3',{text:'Scenario comparison'}));w.appendChild(table(['Scenario','Cash savings','Capacity hours','Investment','Net cash','Cash ROI','Payback'],Object.keys(r.scen).map(function(k){var s=r.scen[k];return [E.SCENARIOS[k].label,money(s.totals.cash,cur),hrs(s.totals.capacityHours),money(s.totals.investment,cur),money(s.netCash,cur),s.roiCash===null?'Withheld':pc(s.roiCash),s.paybackMonthCash===null?'Not reached':mlabel(s.paybackMonthCash)]}),1));
+    w.appendChild(h('p',{class:'hint',text:'Conservative: adoption 70%, improvement x0.8, eligible scope x0.9, three-month delay. Base: as entered. Upside: improvement x1.1. These are explicit assumption differences, not a flat multiplier on the total.'}));
+    w.appendChild(h('h3',{text:'Calculation detail'}));w.appendChild(benefitRows().length?table(['Benefit','Type','Validation','Annual hours at full effect','Annual value at full effect'],benefitRows(),3):h('p',{text:'No benefit lines are included yet.'}));
+    var ct=r.items.filter(function(i){return i.timing||i.annualFull>0&&i.startAfter!==undefined&&i.startAfter!==null});if(ct.length)w.appendChild(table(['Contract','Savings begin after month','Rule applied','Annual saving'],ct.map(function(i){return [i.name,i.startAfter,i.timing,money(i.annualFull,cur)]}),3));
+    w.appendChild(h('h3',{text:'Investment'}));w.appendChild(table(['Cost','Type','Total'],r.costs.rows.map(function(c){return [c.name,c.kind==='recurring'?'Recurring':'One-time',c.known?money(c.total,cur):'Unknown']}),2));
+    w.appendChild(h('h3',{text:'Exclusions, overlaps and dependencies'}));var ex=[];r.excluded.forEach(function(x){ex.push('Excluded: '+x.name+' ('+x.reason+')')});(r.overlapNotes||[]).forEach(function(o){ex.push('Overlap allocation applied in "'+o.name+'": reduced from '+money(o.before,cur)+' to '+money(o.after,cur)+' so the same effort is not counted twice.')});A.contracts.forEach(function(c){if(c.deps)ex.push('Dependency, '+(c.name||'contract')+': '+c.deps)});w.appendChild(ex.length?h('ul',null,ex.map(function(x){return h('li',{text:x})})):h('p',{text:'None.'}));
+    w.appendChild(h('h3',{text:'Sensitivity'}));var base=r.totals.cash+r.totals.capacity;w.appendChild(h('p',{text:'Between Conservative and Upside the total quantified benefit (cash plus capacity equivalent) ranges from '+money(r.scen.conservative.totals.cash+r.scen.conservative.totals.capacity,cur)+' to '+money(r.scen.upside.totals.cash+r.scen.upside.totals.capacity,cur)+' over '+A.horizon+' months.'}));
+    w.appendChild(h('h3',{text:'Sources and method'}));w.appendChild(h('p',{class:'hint',text:'Calculated by the in-app engine from the assessment inputs. Source register and methodology are provided separately. Pricing uses the customer quote entered above.'}));if(A.rateSrc)w.appendChild(h('p',{class:'hint',text:'Hourly rates: '+A.rateSrc+'.'}))}
+  if(t==='sales'){
+    w.appendChild(h('p',{text:'Subject: Follow-up on our value discovery conversation'}));
+    var lines=['Thank you for the time to walk through '+(A.customer||'your environment')+'. A short recap of what I took away:','','Why now: '+(((A.ans.whyNow||{}).v)||'to be confirmed')+'.','What matters most: '+((((A.ans.prio||{}).v)||[]).join(', ')||'to be confirmed')+'.','Early view of value (to be validated together): cash savings of '+money(r.totals.cash,cur)+' and about '+hrs(r.totals.capacityHours)+' of released capacity over '+A.horizon+' months, on the figures you shared.','Open items we still need from you: '+(unk.length?unk.join('; '):'none flagged')+'.','','Proposed next steps are in the attached action plan. Happy to adjust any figure that does not match your experience.'];
+    lines.forEach(function(l){w.appendChild(h('p',{text:l}))});w.appendChild(h('p',{class:'hint',text:'Draft for your review. Not sent and no CRM change made.'}))}
+  if(t==='se'){
+    w.appendChild(h('h3',{text:'Environment'}));w.appendChild(h('p',{text:'Directory: '+((A.ans.dir||{}).v||'unknown')+'. Users in scope: '+(V('users')===null?'unknown':V('users'))+'. Devices: '+(V('devices')===null?'unknown':V('devices'))+'. Applications: '+(V('apps')===null?'unknown':V('apps'))+'. Protocols: '+((((A.ans.protos||{}).v)||[]).join(', ')||'unknown')+'.'}));
+    w.appendChild(h('h3',{text:'Validation required before commitment'}));w.appendChild(table(['Need','Status','Validation'],CAPS.map(function(c){return [c[1],A.capStatus[c[0]]||c[5],c[6]]}),9));
+    w.appendChild(h('h3',{text:'Contracts and dependencies'}));w.appendChild(A.contracts.length?table(['Contract','Retain','Removable %','Ready (month)','Ends (month)','Notes'],A.contracts.map(function(c){return [c.name||'-',c.retain?'Retain':'Retire or reduce',known(c.eligiblePct)?c.eligiblePct+'%':'Unknown',known(c.readyMonth)?c.readyMonth:'Unknown',known(c.endMonth)?c.endMonth:'Unknown',c.deps||'']}),9):h('p',{text:'No contracts recorded.'}));
+    w.appendChild(h('h3',{text:'Internal notes'}));w.appendChild(h('p',{text:A.salesNotes||'None.'}))}
+  if(t==='plan'){w.appendChild(A.actions.length?table(['Action','Owner','Due','Success measure','Status'],A.actions.map(function(a){return [a.action||'',a.owner||'',a.due||'',a.measure||'',a.status||'Not started']}),9):h('div',{class:'empty',text:'No actions yet. Add them under Next steps.'}));
+    if(A.success.length){w.appendChild(h('h3',{text:'Success criteria'}));w.appendChild(table(['Measure','Baseline','Target','Method','Owner','Validation','Review'],A.success.map(function(s){return [s.measure||'',s.baseline||'',s.target||'',s.method||'',s.owner||'',s.validation||'',s.review||'']}),9))}}
+  return w}
+/* ---------- minimal PDF writer: standard Helvetica, no embedding, no network ---------- */
+var PDFW=(function(){
+  var R='278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
+  var B='278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'.split(' ').map(Number);
+  var SUB={'\u2018':"'",'\u2019':"'",'\u201c':'"','\u201d':'"','\u2013':'-','\u2014':'-','\u2026':'...','\u00a0':' ','\u20b9':'Rs ','\u00d7':'x','\u2192':'->','\u2022':'-'};
+  function clean(s){s=String(s==null?'':s);var o='';for(var i=0;i<s.length;i++){var c=s[i],n=s.charCodeAt(i);
+    if(SUB[c]){o+=SUB[c];continue}
+    if(n===0x20ac){o+=String.fromCharCode(128);continue}
+    if(n<32){o+=' ';continue}
+    if(n<=255){o+=c;continue}
+    o+='?'}
+    return o}
+  function cw(code,bold){if(code>=32&&code<=126)return (bold?B:R)[code-32];return bold?611:556}
+  function width(s,size,bold){s=clean(s);var t=0;for(var i=0;i<s.length;i++)t+=cw(s.charCodeAt(i),bold);return t*size/1000}
+  function esc(s){return clean(s).replace(/[\\()]/g,function(c){return '\\'+c}).replace(/[\x80-\xff]/g,function(c){var o=c.charCodeAt(0).toString(8);return '\\'+'000'.slice(o.length)+o})}
+  function wrap(s,size,bold,maxw){
+    var words=clean(s).split(/\s+/).filter(function(x){return x.length}),lines=[],cur='';
+    words.forEach(function(wd){
+      var t=cur?cur+' '+wd:wd;
+      if(width(t,size,bold)<=maxw){cur=t;return}
+      if(cur){lines.push(cur);cur=''}
+      while(width(wd,size,bold)>maxw&&wd.length>1){var k=1;while(k<wd.length&&width(wd.slice(0,k+1),size,bold)<=maxw)k++;lines.push(wd.slice(0,k));wd=wd.slice(k)}
+      cur=wd});
+    if(cur)lines.push(cur);
+    return lines.length?lines:['']}
+  function col(c){return (c[0]/255).toFixed(3)+' '+(c[1]/255).toFixed(3)+' '+(c[2]/255).toFixed(3)}
+  function Doc(w,h){this.w=w;this.h=h;this.pages=[];this.c=null;this.imgs=[]}
+  Doc.prototype.image=function(jpegBin,iw,ih,x,y,w,h){
+    var n=this.imgs.length;this.imgs.push({d:jpegBin,w:iw,h:ih});
+    this.c.push('q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+x.toFixed(2)+' '+(this.h-y-h).toFixed(2)+' cm /Im'+n+' Do Q');return this};
+  Doc.prototype.page=function(){this.c=[];this.pages.push(this.c);return this};
+  Doc.prototype.rect=function(x,y,w,h,c){this.c.push('q '+col(c)+' rg '+x.toFixed(2)+' '+(this.h-y-h).toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f Q');return this};
+  Doc.prototype.line=function(x1,y1,x2,y2,c,lw){this.c.push('q '+col(c)+' RG '+(lw||0.6)+' w '+x1.toFixed(2)+' '+(this.h-y1).toFixed(2)+' m '+x2.toFixed(2)+' '+(this.h-y2).toFixed(2)+' l S Q');return this};
+  Doc.prototype.text=function(s,x,y,o){o=o||{};var size=o.size||12,bold=!!o.bold,c=o.color||[20,33,61];
+    var tx=x;if(o.align==='right')tx=x-width(s,size,bold);else if(o.align==='center')tx=x-width(s,size,bold)/2;
+    this.c.push('BT '+col(c)+' rg /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+tx.toFixed(2)+' '+(this.h-y).toFixed(2)+' Tm ('+esc(s)+') Tj ET');return this};
+  Doc.prototype.para=function(s,x,y,maxw,o){o=o||{};var size=o.size||12,lh=o.lh||size*1.38,ls=wrap(s,size,!!o.bold,maxw);
+    for(var i=0;i<ls.length;i++)this.text(ls[i],x,y+i*lh,o);return y+ls.length*lh};
+  Doc.prototype.build=function(){
+    var objs=[],self=this;
+    function add(s){objs.push(s);return objs.length}
+    var fontR=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    var fontB=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    var imgIds=[];
+    this.imgs.forEach(function(im){
+      imgIds.push(add('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.d.length+' >>\nstream\n'+im.d+'\nendstream'))});
+    var xobj=imgIds.length?' /XObject << '+imgIds.map(function(id,i){return '/Im'+i+' '+id+' 0 R'}).join(' ')+' >>':'';
+    var pagesId=objs.length+1+this.pages.length*2;
+    var kids=[];
+    this.pages.forEach(function(p){
+      var stream=p.join('\n');
+      var cid=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+      var pid=add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+self.w+' '+self.h+'] /Resources << /Font << /F1 '+fontR+' 0 R /F2 '+fontB+' 0 R >>'+xobj+' >> /Contents '+cid+' 0 R >>');
+      kids.push(pid+' 0 R')});
+    var pg=add('<< /Type /Pages /Count '+this.pages.length+' /Kids ['+kids.join(' ')+'] >>');
+    var cat=add('<< /Type /Catalog /Pages '+pg+' 0 R >>');
+    var out='%PDF-1.4\n',offs=[];
+    objs.forEach(function(o,i){offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+    var xref=out.length;
+    out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+    offs.forEach(function(o){out+=('0000000000'+o).slice(-10)+' 00000 n \n'});
+    out+='trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    var b=new Uint8Array(out.length);for(var i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&0xff;
+    return b};
+  function b64bin(dataUrl){var b=String(dataUrl).split(',')[1]||'';try{return atob(b)}catch(e){return ''}}
+  return {Doc:Doc,width:width,wrap:wrap,b64bin:b64bin}
+})();
+
+/* ================= Customer deck: one model, two renderers ================= */
+var LOGO={w:190,h:58};
+var DK={teal:'#41C8C3',tx:'#0A514E',deep:'#002B49',blue:'#002B49',ink:'#002B49',body:'#345166',mut:'#5B7385',line:'#C8D0D7',soft:'#F7F7FB',
+  T:[65,200,195],TX:[10,81,78],D:[0,43,73],B:[52,81,102],I:[0,43,73],Y:[52,81,102],M:[91,115,133],L:[200,208,215],S:[247,247,251],W:[255,255,255],
+  P:[20,161,156],N2:[11,58,92],TINT:[170,192,206],MIST:[240,252,253],AMB:[122,72,0],AMBG:[255,248,230]};
+
+function deckModel(){
+  var r=RES,cur=A.currency,who=A.customer||'Customer not named',S=[];
+  function V2(k){var v=V(k);return (v===null||v===undefined||v==='')?null:v}
+  function num(v){return known(v)&&v!==0}
+  var tc=topCh();
+  var pr=(((A.ans.prio||{}).v)||[]).map(function(k){return (PRI.filter(function(p){return p[0]===k})[0]||[0,k])[1]});
+  var cash=r.totals.cash,hoursT=r.totals.capacityHours,capM=r.totals.capacity,net=r.netCash;
+  var hasValue=num(cash)||num(hoursT)||num(capM)||num(net)||r.roiCash!==null;
+  var costRows=r.costs.rows.filter(function(c){return c.known&&c.total});
+  var meta=[];
+  if(V2('emp')!==null)meta.push([fmtn(V2('emp')),'Employees']);
+  if(V2('users')!==null)meta.push([fmtn(V2('users')),'Users in scope']);
+  if(V2('devices')!==null)meta.push([fmtn(V2('devices')),'Devices']);
+  meta.push([A.horizon+' mo','Period']);meta.push([cur,'Currency']);
+  var pills=[];
+  if(num(cash))pills.push(['Cash savings',money(cash,cur,true),1]);
+  if(num(hoursT))pills.push(['Capacity released',hrs(hoursT),0]);
+  if(r.roiCash!==null)pills.push(['Cash ROI',pc(r.roiCash),1]);
+  var cover={who:who,sub:(A.ans.whyNow||{}).v?'Value discovery: '+(A.ans.whyNow||{}).v:'Value discovery assessment',
+    meta:meta,pills:pills,top:tc.slice(0,4).map(function(x){return [x.label,LV[x.lv],x.lv]}),
+    hero:num(net)?{v:money(net,cur),l:(net>0?'Net cash benefit over ':'Net cash position over ')+A.horizon+' months',
+      side:[[money(net/Math.max(1,A.horizon/12),cur,true),'Per year'],[r.paybackMonthCash===null?'Not reached':'Month '+r.paybackMonthCash,'Cash payback']]}:null,
+    logo:A.logo||null,date:today(),scen:E.SCENARIOS[A.scenario].label,trust:trust().t,demo:!!A.demo,name:A.name||''};
+
+  function add(cond,t,k,sub,blocks){if(!cond)return;var b=blocks.filter(function(x){return x});if(b.length)S.push({t:t,k:k,sub:sub,b:b})}
+
+  var whyB=[];
+  if((A.ans.whyNow||{}).v)whyB.push({k:'lead',text:(A.ans.whyNow||{}).v});
+  if((A.ans.whyNote||{}).v)whyB.push({k:'quote',text:(A.ans.whyNote||{}).v});
+  if(pr.length)whyB.push({k:'pills',items:pr.map(function(x){return [x,'']})});
+  add(whyB.length,'Why now','Context','What is driving the evaluation.',whyB);
+
+  var hi=tc.filter(function(x){return x.lv>=2}).length;
+  add(tc.length,'Your top challenges','What you told us',
+    hi?hi+' of '+tc.length+' areas were rated Medium or High.':'Rated by your team during the session.',
+    [{k:'bars',rows:tc.map(function(x){return {label:x.label,pct:x.lv/3*100,val:LV[x.lv],tone:x.lv>=3?2:x.lv===2?1:0}})},
+     {k:'note',text:'Ratings set what we discuss first. They are never multiplied into any financial figure.'}]);
+
+  var env=[['Employees',V2('emp')],['Users in scope',V2('users')],['Devices',V2('devices')],['Unique applications',V2('apps')],
+    ['Applications behind single sign-on',V2('ssoNow')],['Primary directory',(A.ans.dir||{}).v]].filter(function(x){return x[1]!==null&&x[1]!==undefined&&x[1]!==''});
+  add(env.length,'Your environment','Scope','The scope behind every figure in this deck.',
+    [{k:'kv',rows:env.map(function(x){return [x[0],typeof x[1]==='number'?fmtn(x[1]):String(x[1])]})}]);
+
+  var kpis=[];
+  if(num(cash))kpis.push([money(cash,cur),'Cash savings, '+A.horizon+' months']);
+  if(num(hoursT))kpis.push([hrs(hoursT),'Capacity released']);
+  if(num(capM))kpis.push([money(capM,cur),'Capacity in money (not cash)']);
+  if(num(net))kpis.push([money(net,cur),'Net cash benefit']);
+  if(r.roiCash!==null)kpis.push([pc(r.roiCash),'Cash ROI']);
+  if(r.paybackMonthCash!==null)kpis.push([mlabel(r.paybackMonthCash),'Cash payback']);
+  var vsub=num(net)?(net>0?money(net,cur)+' net cash over '+A.horizon+' months'+(num(hoursT)?', plus '+hrs(hoursT)+' of staff time released.':'.')
+    :'On current figures the investment exceeds cash savings over '+A.horizon+' months.'):'Quantified benefits on the figures provided so far.';
+  add(kpis.length,'Value at a glance','Summary',vsub,[{k:'kpi',items:kpis},r.roiNote?{k:'note',text:r.roiNote}:null]);
+
+  var yr=r.perYear.filter(function(y){return y.cash||y.capacity||y.avoidance});
+  add(yr.length,'Year by year','Phasing','Benefits build as the rollout completes.',
+    [{k:'ybars',rows:r.perYear.map(function(y){return {label:'Year '+y.year,cash:y.cash,cap:y.capacity,avo:y.avoidance}})},
+     {k:'table',head:['Year','Cash savings','Capacity (hours)','Cost avoidance'],right:1,
+      rows:r.perYear.map(function(y){return ['Year '+y.year,money(y.cash,cur),hrs(y.hours),money(y.avoidance,cur)]})},
+     {k:'note',text:'Year 1 counts only what is realised within that year. Full-realisation run rate: '+money(r.fullRealizationAnnual.cash,cur)+' cash a year.'}]);
+
+  add(hasValue,'Scenarios','Sensitivity','The range, not a single number.',
+    [{k:'table',head:['Scenario','Cash savings','Capacity hours','Net cash','Cash ROI'],right:1,
+      rows:Object.keys(r.scen).map(function(k){var x=r.scen[k];return [E.SCENARIOS[k].label,money(x.totals.cash,cur),hrs(x.totals.capacityHours),money(x.netCash,cur),x.roiCash===null?'Withheld':pc(x.roiCash)]})},
+     {k:'note',text:'Conservative applies lower adoption and improvement and a later start. Upside raises improvement but never beyond the full value of a contract.'}]);
+
+  add(A.contracts.length,'Contracts and timing','Commercials','Savings begin only when each contract can be exited.',
+    [{k:'table',head:['Contract','Savings begin after month','Rule','Annual saving'],right:3,
+      rows:A.contracts.map(function(c){var it=r.items.filter(function(i){return i.id===c.id})[0];
+        return [c.name||'Contract',it&&it.included?String(it.startAfter):'Not counted',it&&it.included?it.timing:(it?it.excluded:''),it&&it.included?money(it.annualFull,cur):'-']})}]);
+
+  add(costRows.length,'Investment','Cost of change','Total cost of change on the figures provided.',
+    [{k:'table',head:['Cost','Type','Total'],right:2,
+      rows:r.costs.rows.map(function(c){return [c.name,c.kind==='recurring'?'Recurring':'One-time',c.known?money(c.total,cur):'Not yet provided']})},
+     r.costs.missing&&r.costs.missing.length?{k:'warn',text:'Awaiting figures: '+r.costs.missing.join(', ')+'.'}:null]);
+
+  var rr=riskRows().filter(function(x){return x.b!==null||x.t!==null});
+  add(rr.length,'Outcomes not valued in money','Risk and control','Security and operational measures, deliberately left out of the financial case.',
+    [{k:'table',head:['Measure','Today','Target','Change'],right:1,rows:rr.map(function(x){return [x.label,x.b===null?'Unknown':x.b+'%',x.t===null?'Not set':x.t+'%',x.text]})},
+     r.excluded.length?{k:'note',text:'Discussed but not yet quantified: '+r.excluded.map(function(x){return x.name}).join(', ')+'.'}:null]);
+
+  var caps=CAPS.filter(function(c){return A.capStatus&&A.capStatus[c[0]]});
+  add(caps.length,'What we still need to validate','Before commitment','Open items carried by the JumpCloud team.',
+    [{k:'kv',rows:caps.map(function(c){return [c[1],A.capStatus[c[0]]]})},
+     {k:'note',text:'Nothing on this list is committed. Each item is confirmed with your team before it is counted.'}]);
+
+  add(A.actions.length||A.success.length,'Next steps','The ask','Owners and dates agreed in this session.',[
+    A.actions.length?{k:'table',head:['Action','Owner','Due','Status'],right:9,rows:A.actions.map(function(a){return [a.action||'',a.owner||'',a.due||'',a.status||'Not started']})}:null,
+    A.success.length?{k:'table',head:['Success measure','Baseline','Target','Review'],right:9,rows:A.success.map(function(x){return [x.measure||'',x.baseline||'',x.target||'',x.review||'']})}:null]);
+
+  var asmIds=Object.keys(A.assumed||{}).filter(function(id){return QBY[id]});
+  add(asmIds.length&&hasValue,'Figures we assumed','Not yet confirmed by you',
+    'These were not supplied in the session. Each one is a placeholder until your team confirms or replaces it.',
+    [{k:'table',head:['Input','Assumed','Basis'],right:1,
+      rows:asmIds.map(function(id){var q=QBY[id];
+        return [q.label,String(A.assumed[id])+(q.unit?' '+q.unit:''),ASMK[asmKind(id)]]})},
+     {k:'note',text:'A figure marked as a JumpCloud planning assumption is our estimate, not your data. Replacing it with your own number is the quickest way to make this case defensible.'}]);
+  add(hasValue,'Assumptions and sources','How this was calculated','The basis for every number shown.',
+    [{k:'bullets',items:[
+      'Each benefit equals the eligible baseline, times the improvement you expect, times adoption.',
+      'Staff time saved is shown as capacity released, not as cash. It becomes cash only if roles or contractor spend change.',
+      'Contract savings begin at the first permitted exit date on or after the replacement is ready.',
+      'Costs that have not been provided are shown as unknown, and return on investment is withheld rather than estimated.']},
+     A.rateSrc?{k:'note',text:'Hourly rates: '+A.rateSrc+'.'}:null]);
+
+  return {cover:cover,slides:paginate(S)}
+}
+/* a slide never runs off the page: long tables continue onto the next one */
+function paginate(S){
+  var MAXR=11,out=[];
+  S.forEach(function(sl){
+    var big=null;sl.b.forEach(function(b){if((b.k==='table'&&b.rows.length>MAXR)||(b.k==='kv'&&b.rows.length>13))big=b});
+    if(!big){out.push(sl);return}
+    var per=big.k==='kv'?13:MAXR,n=Math.ceil(big.rows.length/per);
+    for(var i=0;i<n;i++){
+      var part=big.rows.slice(i*per,(i+1)*per);
+      var blocks=sl.b.map(function(b){
+        if(b!==big)return (i===0||b.k==='note'&&i===n-1)?b:null;
+        var c={};for(var k in b)c[k]=b[k];c.rows=part;return c}).filter(function(x){return x});
+      out.push({t:sl.t+(i?' (continued)':''),k:sl.k,sub:i?'':sl.sub,b:blocks})}});
+  return out}
+function fmtn(v){return typeof v==='number'?v.toLocaleString('en-US'):String(v)}
+
+/* ---------------- HTML renderer (screen preview and browser print) ---------------- */
+function deckDoc(){
+  var m=deckModel(),w=h('div',{class:'dk'}),who=m.cover.who;
+  var cv=h('section',{class:'dkcover'},
+    h('div',{class:'dkaccent'}),
+    h('div',{class:'dkch'},h('div',null,h('div',{class:'dkbrand',text:'JumpCloud'}),h('div',{class:'dkbsub',text:'Value Discovery'})),
+      h('div',{class:'dkcbr'},m.cover.logo?h('img',{class:'dklogo',src:m.cover.logo.d,alt:who+' logo'}):null,h('div',{class:'dkdate',text:m.cover.date}))),
+    h('div',{class:'dkhero'},
+      h('div',{class:'dktag',text:'Executive summary'}),
+      h('div',{class:'dkh1',text:who}),
+      h('div',{class:'dkh2',text:m.cover.sub}),
+      m.cover.demo?h('div',{class:'dkdemo',text:'DEMO DATA: sample values, not real customer information.'}):null,
+      h('div',{class:'dkmeta'},m.cover.meta.map(function(x){return h('div',null,h('div',{class:'dkmv',text:x[0]}),h('div',{class:'dkml',text:x[1]}))})),
+      h('div',{class:'dkdiv'}),
+      m.cover.pills.length?h('div',{class:'dkpills'},m.cover.pills.map(function(p){return h('div',{class:'dkpill'+(p[2]?' on':'')},h('span',{text:p[0]}),h('b',{text:p[1]}))})):null,
+      m.cover.hero?h('div',{class:'dkheroBox'},
+        h('div',null,h('div',{class:'dkhbl',text:m.cover.hero.l}),h('div',{class:'dkhbv',text:m.cover.hero.v})),
+        h('div',{class:'dkhbs'},m.cover.hero.side.map(function(s){return h('div',null,h('b',{text:s[0]}),h('span',{text:s[1]}))}))):null),
+    h('div',{class:'dkcf'},h('span',{text:(m.cover.name?m.cover.name+' | ':'')+'Scenario: '+m.cover.scen+' | Evidence: '+m.cover.trust}),
+      h('span',{class:'dkdis',text:'Prepared with figures provided by '+who+'. Every number is an estimate until validated together. Not a contractual commitment.'})));
+  w.appendChild(cv);
+
+  m.slides.forEach(function(s,i){
+    var sl=h('section',{class:'dkslide'},
+      h('div',{class:'dksh'},h('div',{class:'dkk',text:s.k}),h('h2',{text:s.t}),s.sub?h('p',{class:'dksub',text:s.sub}):null),
+      h('div',{class:'dkbody'},s.b.map(blockEl)),
+      h('div',{class:'dkfoot'},h('span',{text:who+(m.cover.demo?' | DEMO DATA':'')}),h('span',{text:'JumpCloud Value Discovery'}),h('span',{text:String(i+2)})));
+    w.appendChild(sl)});
+  return w}
+
+function blockEl(b){
+  if(b.k==='lead')return h('p',{class:'dklead',text:b.text});
+  if(b.k==='p')return h('p',{class:'dkp',text:b.text});
+  if(b.k==='quote')return h('blockquote',{class:'dkq',text:'"'+b.text+'"'});
+  if(b.k==='note')return h('p',{class:'dknote',text:b.text});
+  if(b.k==='warn')return h('p',{class:'dkwarn',text:b.text});
+  if(b.k==='bullets')return h('ul',{class:'dkul'},b.items.map(function(x){return h('li',{text:x})}));
+  if(b.k==='pills')return h('div',{class:'dkpills'},b.items.map(function(p){return h('div',{class:'dkpill'},h('span',{text:p[0]}))}));
+  if(b.k==='kpi')return h('div',{class:'dkkpi'},b.items.map(function(x){return h('div',null,h('b',{text:String(x[0])}),h('span',{text:x[1]}))}));
+  if(b.k==='kv')return h('div',{class:'dkkv'},b.rows.map(function(r){return h('div',null,h('span',{text:r[0]}),h('b',{text:String(r[1])}))}));
+  if(b.k==='bars')return h('div',{class:'dkbars'},b.rows.map(function(r){return h('div',{class:'dkbar'},
+    h('span',{text:r.label}),h('div',{class:'dktrack'},h('i',{class:'t'+r.tone,style:'width:'+r.pct+'%'})),h('b',{class:'t'+r.tone,text:r.val}))}));
+  if(b.k==='ybars'){var mx=1;b.rows.forEach(function(r){mx=Math.max(mx,r.cash+r.cap+r.avo)});
+    return h('div',{class:'dkbars'},b.rows.map(function(r){return h('div',{class:'dkbar'},h('span',{text:r.label}),
+      h('div',{class:'dktrack'},h('i',{class:'t2',style:'width:'+(r.cash/mx*100)+'%'}),h('i',{class:'t1',style:'width:'+(r.cap/mx*100)+'%'}),h('i',{class:'t0',style:'width:'+(r.avo/mx*100)+'%'})),
+      h('b',{text:money(r.cash,A.currency,true)}))}))}
+  if(b.k==='table')return table(b.head,b.rows,b.right===undefined?9:b.right);
+  return null}
+
+/* ---------------- PDF renderer, same model ---------------- */
+function deckPDF(){
+  var m=deckModel(),W=960,H=540,ML=56,d=new PDFW.Doc(W,H),who=m.cover.who;
+  /* cover: Ocean Blue panel, Sea Green title, flat colour */
+  d.page();
+  d.rect(0,0,W,H,DK.D);
+  d.text('JumpCloud',ML,50,{size:18,bold:true,color:DK.W});
+  d.text('VALUE DISCOVERY',ML,66,{size:8,bold:true,color:DK.T});
+  var lg=m.cover.logo;
+  if(lg&&lg.d){var bin=PDFW.b64bin(lg.d);
+    if(bin){var bw=Math.min(LOGO.w,lg.w),bh=bw*lg.h/lg.w;if(bh>LOGO.h){bh=LOGO.h;bw=bh*lg.w/lg.h}
+      d.rect(W-ML-bw-14,24,bw+28,bh+20,DK.W);
+      d.image(bin,lg.px||lg.w,lg.py||lg.h,W-ML-bw,34,bw,bh);
+      d.text(m.cover.date,W-ML+14,24+bh+20+16,{size:9,color:DK.TINT,align:'right'})}
+    else d.text(m.cover.date,W-ML,50,{size:10,color:DK.TINT,align:'right'})}
+  else d.text(m.cover.date,W-ML,50,{size:10,color:DK.TINT,align:'right'});
+  var CW=540,y=122;
+  d.rect(ML,y-26,60,5,DK.T);
+  d.text('EXECUTIVE SUMMARY',ML,y,{size:9,bold:true,color:DK.T});y+=34;
+  var tcx=m.cover.top||[];
+  if(tcx.length){var px0=ML+CW+44,pw=W-ML-px0,rh=tcx.map(function(c){return PDFW.wrap(c[0],9.5,false,pw-110).length*13+16}),ph=46;rh.forEach(function(v){ph+=v});
+    d.rect(px0,122,pw,ph,DK.N2);d.rect(px0,122,pw,3,DK.T);
+    d.text('TOP CHALLENGES',px0+18,152,{size:8,bold:true,color:DK.T});
+    var cy=180;tcx.forEach(function(c,ci){
+      d.para(c[0],px0+18,cy,pw-110,{size:9.5,color:DK.W,lh:13});
+      d.text(c[1],px0+pw-18,cy,{size:9.5,bold:true,color:c[2]>=3?DK.T:DK.TINT,align:'right'});
+      cy+=rh[ci];if(ci<tcx.length-1)d.line(px0+18,cy-10,px0+pw-18,cy-10,DK.B,0.6)})}
+  y=d.para(who,ML,y,CW,{size:36,bold:true,color:DK.T,lh:42});y+=2;
+  y=d.para(m.cover.sub,ML,y,CW,{size:13,color:[222,232,238],lh:19});y+=6;
+  if(m.cover.demo){d.rect(ML,y-12,330,24,DK.AMBG);d.text('DEMO DATA: sample values, not real information.',ML+10,y+4,{size:10,bold:true,color:DK.AMB});y+=30}
+  var mx=ML;
+  m.cover.meta.forEach(function(it){d.text(String(it[0]),mx,y+18,{size:20,bold:true,color:DK.W});d.text(it[1].toUpperCase(),mx,y+34,{size:8,bold:true,color:DK.TINT});
+    mx+=Math.max(PDFW.width(String(it[0]),20,true),PDFW.width(it[1].toUpperCase(),8,true))+34});
+  y+=52;d.rect(ML,y,70,4,DK.T);y+=24;
+  var px=ML;
+  m.cover.pills.forEach(function(p){var t=p[0]+'  '+p[1],wd=PDFW.width(t,10,false)+26;
+    d.rect(px,y,wd,28,p[2]?DK.T:DK.N2);d.text(p[0],px+13,y+18,{size:10,color:p[2]?DK.D:DK.W});
+    d.text(p[1],px+13+PDFW.width(p[0]+'  ',10,false),y+18,{size:10,bold:true,color:p[2]?DK.D:DK.T});px+=wd+10});
+  if(m.cover.hero){var hy=Math.max(y+26,H-162);d.rect(ML,hy,W-2*ML,86,DK.T);
+    d.text(m.cover.hero.l.toUpperCase(),ML+26,hy+26,{size:8,bold:true,color:DK.D});
+    d.text(m.cover.hero.v,ML+26,hy+66,{size:34,bold:true,color:DK.D});
+    var sx=W-ML-26;m.cover.hero.side.slice().reverse().forEach(function(s){
+      d.text(s[0],sx,hy+40,{size:17,bold:true,color:DK.D,align:'right'});
+      d.text(s[1].toUpperCase(),sx,hy+58,{size:8,bold:true,color:DK.D,align:'right'});
+      sx-=Math.max(PDFW.width(s[0],17,true),PDFW.width(s[1].toUpperCase(),8,true))+40})}
+  d.line(ML,H-56,W-ML,H-56,DK.B,1);
+  d.text((m.cover.name?m.cover.name+'  |  ':'')+'Scenario: '+m.cover.scen+'  |  Evidence: '+m.cover.trust,ML,H-36,{size:8,color:DK.TINT});
+  d.para('Prepared with figures provided by '+who+'. Every number is an estimate until validated together. Not a contractual commitment.',W-ML-340,H-42,340,{size:7.5,color:DK.TINT,lh:10});
+
+  m.slides.forEach(function(s,i){
+    d.page();d.rect(0,0,W,H,DK.W);d.rect(0,0,W,6,DK.D);d.rect(ML,30,56,4,DK.T);
+    d.text(s.k.toUpperCase(),ML,52,{size:8,bold:true,color:DK.TX});
+    d.text(s.t,ML,80,{size:26,bold:true,color:DK.I});
+    var hy=96;
+    if(s.sub){hy=d.para(s.sub,ML,100,W-2*ML-60,{size:11,color:DK.M,lh:15})+6}
+    d.line(ML,hy,W-ML,hy,DK.L,1);
+    var y0=hy+36,maxW=W-2*ML;
+    var probe=new PDFW.Doc(W,H);probe.page();var endY=y0;
+    s.b.forEach(function(b){endY=pdfBlock(probe,b,ML,endY,maxW,W)});
+    var avail=(H-70)-y0,used=endY-y0,off=used<avail?Math.min((avail-used)/2,72):0;
+    var y=y0+off;
+    s.b.forEach(function(b){y=pdfBlock(d,b,ML,y,maxW,W)});
+    d.line(ML,H-44,W-ML,H-44,DK.L,0.8);
+    d.text(who+(m.cover.demo?'  |  DEMO DATA':''),ML,H-26,{size:8,color:DK.M});
+    d.text('JumpCloud Value Discovery',W/2,H-26,{size:8,color:DK.M,align:'center'});
+    d.text(String(i+2),W-ML,H-26,{size:8,color:DK.M,align:'right'})});
+  return d.build()}
+
+function pdfBlock(d,b,x,y,maxW,W){
+  if(b.k==='lead')return d.para(b.text,x,y,maxW,{size:19,bold:true,color:DK.I,lh:26})+14;
+  if(b.k==='p')return d.para(b.text,x,y,maxW,{size:12.5,color:DK.Y,lh:18})+12;
+  if(b.k==='quote'){var y2=d.para('"'+b.text+'"',x+18,y,maxW-18,{size:13,color:DK.Y,lh:19});d.rect(x,y-12,3,y2-y+4,DK.T);return y2+14}
+  if(b.k==='note')return d.para(b.text,x,y,maxW,{size:9.5,color:DK.M,lh:14})+12;
+  if(b.k==='warn'){var h2=d.para(b.text,x+12,y+4,maxW-24,{size:10,color:DK.AMB,lh:14});d.rect(x,y-10,maxW,h2-y+10,DK.AMBG);d.para(b.text,x+12,y+4,maxW-24,{size:10,color:DK.AMB,lh:14});return h2+14}
+  if(b.k==='bullets'){b.items.forEach(function(t){d.rect(x+1,y-4,4,4,DK.T);y=d.para(t,x+16,y,maxW-16,{size:11.5,color:DK.Y,lh:16})+7});return y+6}
+  if(b.k==='pills'){var px=x;b.items.forEach(function(p){var wd=PDFW.width(p[0],10,false)+24;d.rect(px,y-12,wd,26,DK.S);d.text(p[0],px+12,y+5,{size:10,color:DK.Y});px+=wd+9});return y+34}
+  if(b.k==='kpi'){var cw=(maxW-2*16)/3,ch=96;
+    b.items.forEach(function(it,i){var cx=x+(i%3)*(cw+16),cy=y+Math.floor(i/3)*(ch+14);
+      d.rect(cx,cy,cw,ch,DK.MIST);d.rect(cx,cy,3,ch,DK.T);
+      d.text(String(it[0]),cx+18,cy+46,{size:22,bold:true,color:DK.I});
+      d.para(it[1],cx+18,cy+66,cw-32,{size:9,color:DK.M,lh:12})});
+    return y+Math.ceil(b.items.length/3)*(ch+16)+12}
+  if(b.k==='kv'){b.rows.forEach(function(r){d.text(r[0],x,y,{size:11.5,color:DK.Y});d.text(String(r[1]),x+maxW,y,{size:11.5,bold:true,color:DK.I,align:'right'});
+      d.line(x,y+8,x+maxW,y+8,DK.L,0.6);y+=27});return y+8}
+  if(b.k==='bars'){b.rows.forEach(function(r){var lw=maxW*0.46,tw=maxW*0.42;
+      d.para(r.label,x,y,lw-10,{size:11,color:DK.Y,lh:13});
+      d.rect(x+lw,y-9,tw,12,DK.L);d.rect(x+lw,y-9,tw*r.pct/100,12,r.tone===2?DK.P:r.tone===1?DK.D:[143,160,173]);
+      d.text(r.val,x+maxW,y,{size:10,bold:true,color:DK.I,align:'right'});y+=25});return y+8}
+  if(b.k==='ybars'){var mx=1;b.rows.forEach(function(r){mx=Math.max(mx,r.cash+r.cap+r.avo)});
+    b.rows.forEach(function(r){var lw=110,tw=maxW-lw-120,bx=x+lw;
+      d.text(r.label,x,y,{size:11,bold:true,color:DK.Y});
+      d.rect(bx,y-10,tw,14,DK.L);
+      [[r.cash,DK.P],[r.cap,DK.D],[r.avo,[143,160,173]]].forEach(function(p){var pw=tw*p[0]/mx;if(pw>0){d.rect(bx,y-10,pw,14,p[1]);bx+=pw}});
+      d.text(money(r.cash,A.currency,true),x+maxW,y,{size:10,bold:true,color:DK.I,align:'right'});y+=28});
+    [['Cash savings',DK.P],['Capacity in money',DK.D],['Cost avoidance',[143,160,173]]].forEach(function(l,i){var lx=x+i*160;
+      d.rect(lx,y-7,9,9,l[1]);d.text(l[0],lx+14,y,{size:8.5,color:DK.M})});
+    return y+22}
+  if(b.k==='table'){
+    var cols=b.head.length,right=b.right===undefined?9:b.right,ws=[],tot=0;
+    for(var c=0;c<cols;c++){var mw=PDFW.width(b.head[c],9.5,true);
+      b.rows.forEach(function(r){mw=Math.max(mw,PDFW.width(String(r[c]==null?'':r[c]),10,false))});ws.push(mw+22);tot+=mw+22}
+    var sc=maxW/Math.max(tot,maxW);ws=ws.map(function(v){return v*sc});
+    if(tot<maxW)ws[0]+=maxW-tot;
+    d.rect(x,y-14,maxW,26,DK.S);
+    var cx=x;b.head.forEach(function(hd,i){var rt=i>=right;d.text(hd,rt?cx+ws[i]-11:cx+11,y+3,{size:9,bold:true,color:DK.M,align:rt?'right':'left'});cx+=ws[i]});
+    y+=28;
+    b.rows.forEach(function(r){var cx2=x;
+      r.forEach(function(v,i){var rt=i>=right;d.text(String(v==null?'':v),rt?cx2+ws[i]-11:cx2+11,y+2,{size:10,color:i===0?DK.I:DK.Y,bold:i===0,align:rt?'right':'left'});cx2+=ws[i]});
+      d.line(x,y+10,x+maxW,y+10,DK.L,0.6);y+=26});
+    return y+14}
+  return y}
+
+/* ========== assumption layer: ask only what the customer alone can answer ========== */
+var ASSUME=[
+ {id:'users',k:'derived',from:function(){return V0('emp')},
+  why:'Everyone in the organisation is in scope. Narrow it if the evaluation covers part of the business.'},
+ {id:'devices',k:'derived',from:function(){var u=V0('users')!==null?V0('users'):V0('emp');return u===null?null:Math.round(u*1.1)},
+  why:'About 1.1 devices per user, allowing for a second machine for some people. Replace with your asset count.'},
+ {id:'leavers',k:'derived',from:function(){return V0('joiners')},
+  why:'Leavers match joiners while headcount is stable.'},
+ {id:'movers',k:'derived',from:function(){var j=V0('joiners');return j===null?null:Math.round(j*0.5)},
+  why:'Internal moves run at about half the rate of new joiners.'},
+ {id:'real',k:'policy',from:function(){return 100},
+  why:'Adoption is held at full here because the Conservative and Base scenarios already reduce it. Reducing it twice would count the same risk twice.'},
+ {id:'startM',k:'plan',from:function(){return 3},
+  why:'Benefits begin three months after signature. Change it to the agreed rollout date.'},
+ {id:'rampM',k:'plan',from:function(){return 3},
+  why:'Three months from the start to full effect.'},
+ {id:'resets',k:'jc',from:function(){return 4},
+  why:'Planning figure of four password resets per user per year. Replace with the help desk ticket count, which is the strongest number in the whole model.'},
+ {id:'resetMinA',k:'jc',from:function(){return 10},
+  why:'Ten help desk minutes per reset, covering handling and identity verification.'},
+ {id:'resetMinB',k:'jc',from:function(){return 10},
+  why:'Ten minutes lost by the employee for each reset.'},
+ {id:'lockouts',k:'jc',from:function(){var r=V0('resets');return r===null?null:Math.round(r*0.5)},
+  why:'Lockouts run at about half the rate of resets. The overlap rule stops this being counted twice.'},
+ {id:'joinIT',k:'jc',from:function(){return 2},
+  why:'Two IT hours to onboard one person across accounts, groups, applications and device setup.'},
+ {id:'joinEmp',k:'jc',from:function(){return 4},
+  why:'Four hours before a new joiner has the access needed to be productive.'},
+ {id:'leaveIT',k:'jc',from:function(){return 1},
+  why:'One IT hour to remove access and recover the device.'},
+ {id:'moveIT',k:'jc',from:function(){return 1},
+  why:'One IT hour for each internal move.'},
+ {id:'devHrs',k:'jc',from:function(){return 2},
+  why:'Two IT hours per device per year for administration and patching.'},
+ {id:'impReset',k:'jc',from:function(){return 60},
+  why:'JumpCloud planning assumption for self-service reset and single sign-on. Replace it with a figure your team will stand behind.'},
+ {id:'impLock',k:'jc',from:function(){return 60},why:'JumpCloud planning assumption. Replace it with your own figure.'},
+ {id:'impJoin',k:'jc',from:function(){return 50},why:'JumpCloud planning assumption for automated provisioning. Replace it with your own figure.'},
+ {id:'impLeave',k:'jc',from:function(){return 60},why:'JumpCloud planning assumption for automated deprovisioning. Replace it with your own figure.'},
+ {id:'impMove',k:'jc',from:function(){return 50},why:'JumpCloud planning assumption for group-driven access. Replace it with your own figure.'},
+ {id:'impDev',k:'jc',from:function(){return 30},why:'JumpCloud planning assumption for policy-driven device management. Replace it with your own figure.'}
+];
+var ASMK={derived:'Derived from your answers',policy:'Model rule',plan:'Rollout assumption',jc:'JumpCloud planning assumption',stat:'Official statistics'};
+var ASMQ={};ASSUME.forEach(function(a){ASMQ[a.id]=a});
+
+/* raw answer, ignoring assumptions, so derivations never feed on themselves */
+function V0(id){var a=A.ans[id];if(!a)return null;if(a.st&&a.st!=='known')return null;
+  if(a.v===''||a.v===null||a.v===undefined)return null;return typeof a.v==='number'?a.v:null}
+
+/* a benefit is only assumed once the customer has rated a challenge that drives it */
+function benActive(ben){
+  if(!ben)return true;
+  var rated=false,any=false,sev=(A&&A.sev)||{};
+  CH.forEach(function(c){if(c[2].indexOf(ben)<0)return;any=true;if(sev[c[0]]>0)rated=true});
+  return any?rated:true}
+function applyAssumptions(){
+  if(!A)return;A.assumed={};
+  var pass;
+  for(pass=0;pass<3;pass++){
+    ASSUME.forEach(function(a){
+      if(V0(a.id)!==null)return;                       /* the customer answered: never override */
+      var q=QBY[a.id];
+      if(q&&!relevant(q))return;                        /* rated None, or not applicable */
+      if(q&&q.ben&&!benActive(q.ben))return;            /* the driving challenge was not rated */
+      if(st(a.id)==='na')return;
+      var v=null;try{v=a.from()}catch(e){v=null}
+      if(v===null||v===undefined||isNaN(v))return;
+      A.assumed[a.id]=v})}
+  if(!A.rateSrc)autoRates()}
+
+/* hourly rates come from published statistics, so nobody has to be asked for them */
+function autoRates(){
+  var r=RATES[A.rateCountry||'US'];if(!r||r.missing)return;
+  if(V0('rateA')===null)A.assumed.rateA=r.help;
+  if(V0('rateB')===null)A.assumed.rateB=r.emp;
+  A.assumedRate=r}
+
+function asmFor(id){return (A&&A.assumed&&A.assumed[id]!==undefined)?A.assumed[id]:null}
+function asmWhy(id){
+  if(id==='rateA'||id==='rateB'){var r=A.assumedRate;return r?r.name+' official statistics: '+r.src+' ('+r.period+'). Base pay, no employer on-costs.':'Official statistics.'}
+  var a=ASMQ[id];return a?a.why:''}
+function asmKind(id){if(id==='rateA'||id==='rateB')return 'stat';var a=ASMQ[id];return a?a.k:'jc'}
+function asmCount(){var n=0;for(var k in (A.assumed||{}))n++;return n}
+
+function confirmAsm(id){
+  var v=asmFor(id);if(v===null)return;
+  A.ans[id]={v:v,st:'known'};A.evid[id]=A.evid[id]||{};A.evid[id].src='estimate';
+  A.evid[id].owner=A.evid[id].owner||'Confirmed in session';A.evid[id].confirmed=today();
+  touch();render();announce('Recorded as a customer figure')}
+
+function assumptionsCard(){
+  var ids=Object.keys(A.assumed||{});
+  var c=h('div',{class:'card'},h('h3',{text:'Assumptions in use ('+ids.length+')'}),
+    h('p',{class:'hint',text:'These were not asked. Each one is filled in so the conversation can move, and each is listed on the deck. Overwrite any of them by typing in the question, or confirm it as the customer figure.'}));
+  if(!ids.length){c.appendChild(h('p',{class:'hint',text:'Nothing is assumed: every figure in use came from the customer.'}));return c}
+  var t=h('table',null,h('thead',null,h('tr',null,['Input','Value','Basis','Why'].map(function(x){return h('th',{text:x})}))));
+  var tb=h('tbody');
+  ids.forEach(function(id){var q=QBY[id];
+    tb.appendChild(h('tr',null,
+      h('td',{text:q?q.label:id}),
+      h('td',{class:'r'},h('b',{text:String(A.assumed[id])+(q&&q.unit?' '+q.unit:'')})),
+      h('td',null,h('span',{class:'tag',text:ASMK[asmKind(id)]})),
+      h('td',null,h('div',{class:'hint',text:asmWhy(id)}),
+        h('button',{class:'link',onclick:function(){confirmAsm(id)}},'Confirm as customer figure'))))});
+  t.appendChild(tb);c.appendChild(h('div',{class:'scroll'},t));
+  return c}
+
+/* ---------- customer logo: any image in, exactly-fitted box out ---------- */
+function logoCard(){
+  var c=h('div',{class:'card'},h('h3',{text:'Customer logo'}),
+    h('p',{class:'hint',text:'Any image file. It is trimmed of surrounding space, scaled to fit the cover exactly, and stored with the assessment. Nothing is uploaded anywhere.'}));
+  var inp=h('input',{type:'file',accept:'image/*',id:'logoIn','aria-label':'Choose a customer logo image',
+    onchange:function(e){var f=e.target.files&&e.target.files[0];if(f)readLogo(f)}});
+  var row=h('div',{class:'row'},h('label',{for:'logoIn',class:'l',text:'Logo image'}),inp);
+  c.appendChild(row);
+  if(A.logo&&A.logo.d){
+    c.appendChild(h('div',{class:'logoPrev'},h('img',{src:A.logo.d,alt:'Current customer logo'})));
+    c.appendChild(h('div',{class:'row'},h('span',{class:'hint',text:'Fitted to '+A.logo.w+' x '+A.logo.h+' points.'}),
+      h('button',{onclick:function(){A.logo=null;render();announce('Logo removed')}},'Remove logo')))}
+  c.appendChild(h('p',{class:'hint',id:'logoMsg',role:'status'}));
+  return c}
+
+function logoMsg(t){var e=document.getElementById('logoMsg');if(e)e.textContent=t;announce(t)}
+
+function readLogo(file){
+  if(!/^image\//.test(file.type||'')){logoMsg('That file is not an image.');return}
+  if(file.size>8*1024*1024){logoMsg('That image is larger than 8 MB. Please use a smaller file.');return}
+  var fr=new FileReader();
+  fr.onerror=function(){logoMsg('The image could not be read.')};
+  fr.onload=function(){
+    var img=new Image();
+    img.onerror=function(){logoMsg('That image format could not be displayed by this browser.')};
+    img.onload=function(){try{fitLogo(img)}catch(e){logoMsg('The image could not be processed.')}};
+    img.src=fr.result};
+  fr.readAsDataURL(file)}
+
+function fitLogo(img){
+  var nw=img.naturalWidth||img.width,nh=img.naturalHeight||img.height;
+  /* vector files often report no intrinsic size: rasterise them at a known width */
+  if(!nw||!nh){nw=1200;nh=400}
+  if(nw<=300&&nh<=150&&/^data:image\/svg/.test(img.src||'')){var k0=1200/nw;nw=Math.round(nw*k0);nh=Math.round(nh*k0)}
+  /* draw at source size to find the real edges of the artwork */
+  var cap=1400,sc=Math.min(1,cap/Math.max(nw,nh)),sw=Math.max(1,Math.round(nw*sc)),sh=Math.max(1,Math.round(nh*sc));
+  var s=document.createElement('canvas');s.width=sw;s.height=sh;
+  var sx=s.getContext('2d');sx.drawImage(img,0,0,sw,sh);
+  var box={x0:0,y0:0,x1:sw-1,y1:sh-1};
+  try{box=trimBox(sx.getImageData(0,0,sw,sh),sw,sh)}catch(e){}
+  var tw=box.x1-box.x0+1,th=box.y1-box.y0+1;
+  if(tw<2||th<2){box={x0:0,y0:0,x1:sw-1,y1:sh-1};tw=sw;th=sh}
+  /* contain-fit into the cover box, rendered at 3x for print */
+  var R=3,k=Math.min(LOGO.w/tw,LOGO.h/th),dw=Math.max(1,Math.round(tw*k*R)),dh=Math.max(1,Math.round(th*k*R));
+  var o=document.createElement('canvas');o.width=dw;o.height=dh;
+  var ox=o.getContext('2d');ox.fillStyle='#ffffff';ox.fillRect(0,0,dw,dh);
+  ox.imageSmoothingEnabled=true;if('imageSmoothingQuality' in ox)ox.imageSmoothingQuality='high';
+  ox.drawImage(s,box.x0,box.y0,tw,th,0,0,dw,dh);
+  var url;
+  try{url=o.toDataURL('image/jpeg',0.92)}catch(e){logoMsg('This browser blocked reading the image.');return}
+  if(!url||url.indexOf('data:image/jpeg')!==0){logoMsg('The image could not be converted.');return}
+  A.logo={d:url,w:Math.round(dw/R),h:Math.round(dh/R),px:dw,py:dh};
+  render();logoMsg('Logo added and fitted to the cover.')}
+
+function trimBox(id,w,hgt){
+  var d=id.data,i,x,y,a,p;
+  /* background is whatever sits in the corners; transparent counts as background */
+  function bg(ix){return [d[ix],d[ix+1],d[ix+2],d[ix+3]]}
+  var corners=[bg(0),bg((w-1)*4),bg((hgt-1)*w*4),bg(((hgt-1)*w+(w-1))*4)];
+  var ref=corners[0];
+  function isBg(ix){
+    if(d[ix+3]<16)return true;
+    for(var c=0;c<4;c++){var r=corners[c];
+      if(r[3]>=16&&Math.abs(d[ix]-r[0])<14&&Math.abs(d[ix+1]-r[1])<14&&Math.abs(d[ix+2]-r[2])<14)return true}
+    return false}
+  var x0=w,y0=hgt,x1=-1,y1=-1;
+  for(y=0;y<hgt;y++)for(x=0;x<w;x++){p=(y*w+x)*4;
+    if(!isBg(p)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return {x0:0,y0:0,x1:w-1,y1:hgt-1};
+  var padX=Math.round((x1-x0+1)*0.02),padY=Math.round((y1-y0+1)*0.02);
+  return {x0:Math.max(0,x0-padX),y0:Math.max(0,y0-padY),x1:Math.min(w-1,x1+padX),y1:Math.min(hgt-1,y1+padY)}}
+
+function docText(t){var d=docFor(t);return d.innerText||d.textContent}
+function fullHTML(t){var d=docFor(t);var css='.slide{border:1px solid #d9dee6;padding:24px;margin:0 0 16px;page-break-after:always}.bar{height:14px;background:#e6e9ee}.bar i{display:block;height:100%;background:#0f5c63}.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:#f2f5f8;padding:8px}.kpi b{display:block}@page{size:landscape}body{font:14px/1.5 Segoe UI,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#14213d}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d9dee6;padding:6px 8px;text-align:left}th{background:#f2f5f8}.r{text-align:right}.hint{color:#6b7280}.banner{background:#fff4d6;padding:8px}svg{max-width:100%}';return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+esc(fname(t))+'</title><style>'+css+'</style></head><body>'+d.outerHTML+'</body></html>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function download(name,mime,text){try{var b=new Blob([text],{type:mime+';charset=utf-8'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},500);announce('Downloaded '+name)}catch(e){showText('Download blocked. Copy this text instead.',text)}}
+function copyText(text){function fb(){showText('Copy failed in this browser. Select the text below and copy it.',text)}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){announce('Copied to clipboard')},fb);else fb()}
+function printDoc(){window.print()}
+function downloadBytes(name,bytes,mime){try{var b=new Blob([bytes],{type:mime});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},800);announce('Downloaded '+name)}catch(e){announce('Download blocked by the browser.')}}
+var dlg=document.getElementById('dlg'),dlgOpener=null;
+function openDlg(node){dlgOpener=document.activeElement;var b=document.getElementById('dlgBody');b.textContent='';b.appendChild(node);if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+dlg.addEventListener('close',function(){if(dlgOpener&&dlgOpener.focus)dlgOpener.focus()});
+function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+function showText(msg,text){var ta=h('textarea',{readonly:true,'aria-label':'Text to copy',style:'min-height:200px'},'');ta.value=text;openDlg(h('div',null,h('h2',{id:'dlgT',text:'Copy text'}),h('p',{text:msg}),ta,h('div',{class:'row'},h('button',{class:'primary',onclick:closeDlg},'Close'))));ta.focus();ta.select()}
+
+/* files dialog, import/export, duplicate */
+function openFile(){openDlg(h('div',null,h('h2',{id:'dlgT',text:'Files'}),h('div',{class:'row'},
+  h('button',{onclick:function(){download(fname('assessment')+'.json','application/json',JSON.stringify(A,null,2));closeDlg()}},'Export JSON'),
+  h('button',{onclick:function(){closeDlg();importDialog()}},'Import JSON'),
+  h('button',{onclick:function(){var c=JSON.parse(JSON.stringify(A));c.id=uid();c.name=A.name+' (copy)';A=c;persist();closeDlg();render();announce('Duplicated')}},'Duplicate')),
+  h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'primary',onclick:closeDlg},'Close'))))}
+function importDialog(){var ta=h('textarea',{id:'impTa','aria-label':'Paste JSON',style:'min-height:140px'},'');var err=h('div',{class:'err',role:'alert'});var fi=h('input',{type:'file',accept:'.json,application/json','aria-label':'Choose a JSON file',onchange:function(e){var f=e.target.files[0];if(!f)return;if(f.size>5e6){err.textContent='File is larger than 5 MB.';return}var rd=new FileReader();rd.onload=function(){ta.value=rd.result};rd.readAsText(f)}});
+  openDlg(h('div',null,h('h2',{id:'dlgT',text:'Import assessment'}),h('p',{class:'hint',text:'Imported files become a new, separate assessment. Existing assessments are not overwritten.'}),fi,ta,err,h('div',{class:'row'},h('button',{class:'primary',onclick:function(){try{var o=JSON.parse(ta.value);if(o&&o.version&&o.version>2)throw new Error('This file was made by a newer version.');var a=migrate(o);a.id=uid();a.name=clean(a.name||'Imported assessment',120);a.customer=clean(a.customer||'',120);A=a;persist();closeDlg();view='assess';step='why';mode=A.mode||'quick';render()}catch(e){err.textContent='Could not import: '+(e.message||'invalid file')+'.'}}},'Import'),h('button',{onclick:closeDlg},'Cancel'))))}
+function clean(s,n){return String(s).slice(0,n)}
+
+/* test hooks (read-only helpers for automated checks) */
+window.__VD={state:function(){return A},results:function(){return RES},engine:E};
+render();
+})();
+</script>
+</body>
+</html>
